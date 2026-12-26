@@ -1,0 +1,36 @@
+{
+  "mcpServers": {
+    "searmcp": {
+      "type": "http",
+      "url": "http://searmcp:8787/mcp",
+      "allow_tools": ["web_search", "web_research"],
+      "enabled": true
+    },
+    "playwright": {
+      "type": "http",
+      "url": "http://host.docker.internal:8931/mcp",
+      "allow_tools": [
+        "browser_navigate",
+        "browser_snapshot",
+        "browser_click",
+        "browser_type",
+        "browser_press_key",
+        "browser_navigate_back",
+        "browser_tabs"
+      ],
+      "enabled": true
+    },
+    "upnp_media": {
+      "type": "http",
+      "url": "http://host.docker.internal:8932/mcp",
+      "allow_tools": [
+        "upnp_list_servers",
+        "upnp_search_audio",
+        "upnp_browse",
+        "radio_search",
+        "image_search"
+      ],
+      "enabled": true
+    }
+  }
+}

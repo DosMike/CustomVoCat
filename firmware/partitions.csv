@@ -1,0 +1,10 @@
+# CustomVoCat 16 MB Flash Partition Table
+# Fits OTA_0 + OTA_1 (2x4.5MB), ESP-SR WakeNet9 model (1.5MB), SPIFFS media/images (4.5MB)
+# Name,       Type, SubType, Offset,  Size,   Flags
+nvs,          data, nvs,     ,        24K,
+otadata,      data, ota,     ,        8K,
+phy_init,     data, phy,     ,        4K,
+ota_0,        app,  ota_0,   ,        4608K,
+ota_1,        app,  ota_1,   ,        4608K,
+model,        data, spiffs,  ,        1536K,
+storage,      data, spiffs,  ,        4608K,

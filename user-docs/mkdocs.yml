@@ -1,0 +1,47 @@
+site_name: CustomVoCat Benutzerhandbuch
+site_description: Benutzerdokumentation für CustomVoCat auf Espressif ESP-VoCat v1.2 (Sprachassistent, UPnP/Radio, Timer, Akku & Lokaler KI-Server)
+site_author: CustomVoCat
+docs_dir: docs
+site_dir: site
+
+theme:
+  name: readthedocs
+  locale: de
+  highlightjs: true
+  collapse_navigation: false
+  sticky_navigation: true
+  navigation_depth: 3
+  prev_next_buttons_location: both
+  titles_only: false
+
+extra_css:
+  - assets/extra.css
+
+plugins:
+  - search:
+      lang: de
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      toc_depth: 3
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+
+nav:
+  - Übersicht: index.md
+  - Erste Schritte & Einrichtung: erste-schritte.md
+  - Bedienung am Gerät: bedienung.md
+  - Sprachassistent & Barge-In: sprachassistent.md
+  - Medien, UPnP, Radio & Bilder: medien-und-bilder.md
+  - Timer, Wecker & Akku: timer-wecker-akku.md
+  - Web-UI, KI-Server & Deployment: web-ui-und-server.md
+  - Diagnose, Fehlerbehebung & Emulator: fehlerbehebung.md

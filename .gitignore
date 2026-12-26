@@ -1,0 +1,31 @@
+# Build outputs
+emulator/build/
+firmware/build/
+firmware/managed_components/
+firmware/sdkconfig
+firmware/sdkconfig.old
+firmware/dependencies.lock
+qemu/src/
+qemu/build/
+qemu/bin/
+qemu/roms/*.bin
+qemu/roms/*.img
+realtime_server/models/
+realtime_server/cache/
+realtime_server/.env
+dist/
+
+# Downloaded official binary docs (optional, re-fetch via docs/reference/fetch_official_docs.sh)
+docs/reference/*.pdf
+docs/reference/*.zip
+
+# Python / OS / IDE
+__pycache__/
+*.pyc
+.venv/
+.venv-docs/
+user-docs/site/
+.DS_Store
+.vscode/
+*.o
+*.so

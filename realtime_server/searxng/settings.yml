@@ -1,0 +1,28 @@
+# SearXNG configuration for CustomVoCat SearMCP (internal-only search backend)
+use_default_settings: true
+
+general:
+  instance_name: "VoCat-SearXNG"
+  enable_metrics: false
+
+search:
+  safe_search: 0
+  autocomplete: ""
+  default_lang: "auto"
+  formats:
+    - html
+    - json
+
+server:
+  # Overridden via SEARXNG_SECRET env var in docker-compose.yml
+  secret_key: "vocat-searxng-default-secret-change-me"
+  limiter: false
+  image_proxy: false
+  method: "GET"
+
+outgoing:
+  request_timeout: 5.0
+  max_request_timeout: 10.0
+  pool_connections: 32
+  pool_maxsize: 10
+  enable_http2: true

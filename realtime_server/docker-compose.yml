@@ -1,0 +1,88 @@
+services:
+  llama-server:
+    image: ghcr.io/ggml-org/llama.cpp:server-vulkan
+    container_name: vocat-llama-vulkan
+    restart: unless-stopped
+    networks:
+      - default
+    ports:
+      - "127.0.0.1:${LLAMA_HOST_PORT:-18081}:8080"
+    volumes:
+      - ./models:/models:ro
+    devices:
+      - /dev/dri:/dev/dri
+    group_add:
+      - "${RENDER_GID:-992}"
+      - "${VIDEO_GID:-44}"
+    command:
+      - "--model"
+      - "/models/${QWEN_GGUF:-Qwen3.5-9B-Q4_K_M.gguf}"
+      - "--alias"
+      - "qwen3.5"
+      - "--host"
+      - "0.0.0.0"
+      - "--port"
+      - "8080"
+      - "--n-gpu-layers"
+      - "999"
+      - "--ctx-size"
+      - "${LLM_CTX_SIZE:-8192}"
+      - "--parallel"
+      - "1"
+      - "--cache-reuse"
+      - "256"
+      - "--jinja"
+      - "--flash-attn"
+      - "on"
+
+  upnp-mcp:
+    image: python:3.12-slim
+    container_name: vocat-upnp-mcp
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./upnp_mcp_server.py:/app/upnp_mcp_server.py:ro
+    command: ["python3", "/app/upnp_mcp_server.py", "--host", "0.0.0.0", "--port", "8932"]
+
+  vocat-realtime:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: vocat-realtime-local
+    restart: unless-stopped
+    depends_on:
+      - llama-server
+      - upnp-mcp
+    networks:
+      - default
+      - searmcp-net
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8765:8765"
+    volumes:
+      - ./cache:/root/.cache
+      - ./mcp_servers.json:/app/mcp_servers.json:ro
+    environment:
+      LLM_BASE_URL: "${LLM_BASE_URL:-http://llama-server:8080/v1}"
+      LLM_MODEL: "${LLM_MODEL:-qwen3.5}"
+      LLM_API_KEY: "${LLM_API_KEY:-}"
+      LLM_DISABLE_THINKING: "${LLM_DISABLE_THINKING:-true}"
+      REALTIME_UPSTREAM_URL: "${REALTIME_UPSTREAM_URL:-}"
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+      OPENAI_REALTIME_MODEL: "${OPENAI_REALTIME_MODEL:-gpt-realtime-1.5}"
+      SKIP_LOCAL_SPEECH: "${SKIP_LOCAL_SPEECH:-false}"
+      VOCAT_SERVER_API_KEY: "${VOCAT_SERVER_API_KEY:-}"
+      MCP_CONFIG_PATH: "/app/mcp_servers.json"
+      WHISPER_MODEL: "${WHISPER_MODEL:-small}"
+      WHISPER_LANGUAGE: "${WHISPER_LANGUAGE:-de}"
+      WHISPER_DEVICE: "${WHISPER_DEVICE:-cpu}"
+      WHISPER_COMPUTE_TYPE: "${WHISPER_COMPUTE_TYPE:-int8}"
+      WHISPER_THREADS: "${WHISPER_THREADS:-8}"
+      PIPER_VOICE: "${PIPER_VOICE:-de_DE-thorsten-medium}"
+      PIPER_VOICE_PATH: "/opt/voices/de_DE-thorsten-medium.onnx"
+
+networks:
+  searmcp-net:
+    external: true
+    name: searmcp_searmcp-net

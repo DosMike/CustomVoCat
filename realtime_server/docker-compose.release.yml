@@ -1,0 +1,182 @@
+# ==============================================================================
+# CustomVoCat — Portable Self-Contained Release Stack
+#
+# Enthält out-of-the-box:
+#   - vocat-realtime : OpenAI-Realtime-API Server (Whisper STT + Piper TTS + MCP Host)
+#   - upnp-mcp       : UPnP/DLNA MediaServer + Internetradio MCP (host network für SSDP)
+#   - searmcp        : Web-Suche & Web-Research MCP (Streamable HTTP)
+#   - searxng        : Lokales Metasuch-Backend für SearMCP
+#
+# LLM-Backend:
+#   Standardmäßig über .env konfigurierbar (z.B. LM Studio auf Host Port 1234,
+#   Ollama auf Port 11434, OpenAI API, oder optionales lokales llama.cpp Profil).
+#
+# Schnellstart:
+#   docker load -i images.tar.gz
+#   cp .env.example .env    # LLM_BASE_URL, LLM_MODEL, WHISPER_MODEL, PIPER_VOICE anpassen
+#   docker compose up -d
+# ==============================================================================
+
+services:
+  searxng:
+    image: searxng/searxng:latest
+    container_name: vocat-searxng
+    restart: unless-stopped
+    environment:
+      SEARXNG_BASE_URL: "http://searxng:8080/"
+      SEARXNG_SECRET: "${SEARXNG_SECRET:-vocat-local-searxng-secret-change-me}"
+      UWSGI_WORKERS: "2"
+      UWSGI_THREADS: "2"
+    volumes:
+      - ./searxng/settings.yml:/etc/searxng/settings.yml:ro
+      - searxng-cache:/var/cache/searxng
+    networks:
+      - vocat-net
+
+  searmcp:
+    image: customvocat-searmcp:latest
+    container_name: vocat-searmcp
+    restart: unless-stopped
+    depends_on:
+      - searxng
+    environment:
+      MCP_HOST: "0.0.0.0"
+      MCP_PORT: "8787"
+      SEARXNG_URL: "http://searxng:8080"
+      SEARMCP_SEARCH_CACHE_TTL_MS: "600000"
+      SEARMCP_DOC_CACHE_TTL_MS: "900000"
+      SEARMCP_SEARXNG_MAX_CONCURRENCY: "2"
+      SEARMCP_SEARXNG_MIN_INTERVAL_MS: "1000"
+      SEARMCP_FETCH_PER_HOST_CONCURRENCY: "2"
+      SEARMCP_FETCH_PER_HOST_INTERVAL_MS: "1000"
+      SEARMCP_STRUCTURED_OUTPUT: "false"
+    networks:
+      - vocat-net
+
+  upnp-mcp:
+    image: customvocat-server:latest
+    container_name: vocat-upnp-mcp
+    restart: unless-stopped
+    network_mode: host
+    command:
+      - "python3"
+      - "/app/upnp_mcp_server.py"
+      - "--host"
+      - "0.0.0.0"
+      - "--port"
+      - "${UPNP_MCP_PORT:-8932}"
+
+  vocat-realtime:
+    image: customvocat-server:latest
+    container_name: vocat-realtime
+    restart: unless-stopped
+    depends_on:
+      - searmcp
+      - upnp-mcp
+    networks:
+      - vocat-net
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "${VOCAT_PORT:-8765}:8765"
+    volumes:
+      - ./cache:/root/.cache
+      - ./mcp_servers.json:/app/mcp_servers.json:ro
+    environment:
+      # --- LLM Endpoint (LM Studio, Ollama, llama.cpp, OpenAI, OpenRouter, ...) ---
+      LLM_BASE_URL: "${LLM_BASE_URL:-http://host.docker.internal:1234/v1}"
+      LLM_MODEL: "${LLM_MODEL:-auto}"
+      LLM_API_KEY: "${LLM_API_KEY:-}"
+      LLM_DISABLE_THINKING: "${LLM_DISABLE_THINKING:-true}"
+      # --- OpenAI Realtime API Proxy (native OpenAI Stimme + ALLE lokalen MCPs!) ---
+      # Immer erreichbar unter ws://<HOST>:8765/v1/realtime/proxy (auch ohne REALTIME_UPSTREAM_URL)
+      # Wenn REALTIME_UPSTREAM_URL gesetzt ist, nutzt auch /v1/realtime direkt den Proxy-Modus.
+      REALTIME_UPSTREAM_URL: "${REALTIME_UPSTREAM_URL:-}"
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+      OPENAI_REALTIME_MODEL: "${OPENAI_REALTIME_MODEL:-gpt-realtime-1.5}"
+      SKIP_LOCAL_SPEECH: "${SKIP_LOCAL_SPEECH:-false}"
+      # --- Optionaler Schutz für VoCat -> Realtime-Server WebSocket ---
+      VOCAT_SERVER_API_KEY: "${VOCAT_SERVER_API_KEY:-}"
+      # --- Whisper STT (Modellgröße & Sprache) ---
+      WHISPER_MODEL: "${WHISPER_MODEL:-small}"
+      WHISPER_LANGUAGE: "${WHISPER_LANGUAGE:-de}"
+      WHISPER_DEVICE: "${WHISPER_DEVICE:-cpu}"
+      WHISPER_COMPUTE_TYPE: "${WHISPER_COMPUTE_TYPE:-int8}"
+      WHISPER_THREADS: "${WHISPER_THREADS:-8}"
+      # --- Piper TTS Stimme ---
+      PIPER_VOICE: "${PIPER_VOICE:-de_DE-thorsten-medium}"
+      # --- MCP-Host & UPnP Playlist Enrichment ---
+      MCP_CONFIG_PATH: "/app/mcp_servers.json"
+      UPNP_MCP_URL: "http://host.docker.internal:${UPNP_MCP_PORT:-8932}"
+
+  # Optionales lokales llama.cpp Profil (Vulkan GPU):
+  #   docker compose --profile llama-vulkan up -d
+  #   (und in .env: LLM_BASE_URL=http://llama-server-vulkan:8080/v1, LLM_MODEL=qwen3.5)
+  llama-server-vulkan:
+    image: ghcr.io/ggml-org/llama.cpp:server-vulkan
+    container_name: vocat-llama-vulkan
+    profiles: ["llama-vulkan"]
+    restart: unless-stopped
+    networks:
+      - vocat-net
+    volumes:
+      - ./models:/models:ro
+    devices:
+      - /dev/dri:/dev/dri
+    group_add:
+      - "${RENDER_GID:-992}"
+      - "${VIDEO_GID:-44}"
+    command:
+      - "--model"
+      - "/models/${LLAMA_GGUF:-Qwen3.5-9B-Q4_K_M.gguf}"
+      - "--alias"
+      - "${LLM_MODEL:-qwen3.5}"
+      - "--host"
+      - "0.0.0.0"
+      - "--port"
+      - "8080"
+      - "--n-gpu-layers"
+      - "999"
+      - "--ctx-size"
+      - "${LLM_CTX_SIZE:-8192}"
+      - "--parallel"
+      - "1"
+      - "--cache-reuse"
+      - "256"
+      - "--jinja"
+      - "--flash-attn"
+      - "on"
+
+  # Optionales lokales llama.cpp Profil (reine CPU):
+  #   docker compose --profile llama-cpu up -d
+  #   (und in .env: LLM_BASE_URL=http://llama-server-cpu:8080/v1, LLM_MODEL=qwen3.5)
+  llama-server-cpu:
+    image: ghcr.io/ggml-org/llama.cpp:server
+    container_name: vocat-llama-cpu
+    profiles: ["llama-cpu"]
+    restart: unless-stopped
+    networks:
+      - vocat-net
+    volumes:
+      - ./models:/models:ro
+    command:
+      - "--model"
+      - "/models/${LLAMA_GGUF:-Qwen3.5-4B-Q4_K_M.gguf}"
+      - "--alias"
+      - "${LLM_MODEL:-qwen3.5}"
+      - "--host"
+      - "0.0.0.0"
+      - "--port"
+      - "8080"
+      - "--ctx-size"
+      - "${LLM_CTX_SIZE:-8192}"
+      - "--parallel"
+      - "1"
+      - "--jinja"
+
+networks:
+  vocat-net:
+    driver: bridge
+
+volumes:
+  searxng-cache:

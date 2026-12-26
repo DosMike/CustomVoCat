@@ -1,0 +1,44 @@
+/* Clean circular display screenshot gallery inside ReadTheDocs theme */
+.vocat-gallery {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    justify-content: flex-start;
+    align-items: flex-start;
+    margin: 16px 0 22px 0;
+}
+
+.vocat-gallery figure {
+    margin: 0;
+    width: 210px;
+    text-align: center;
+    background: #f5f7fa;
+    border: 1px solid #e1e4e8;
+    border-radius: 10px;
+    padding: 12px 10px 10px 10px;
+}
+
+.vocat-gallery figure img {
+    width: 180px;
+    height: 180px;
+    display: block;
+    margin: 0 auto 8px auto;
+    border-radius: 50%;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+    background: #0c101a;
+}
+
+.vocat-gallery figcaption {
+    font-size: 0.86em;
+    color: #444;
+    line-height: 1.35;
+}
+
+.wy-nav-content {
+    max-width: 960px;
+}
+
+.wy-table-responsive table td,
+.wy-table-responsive table th {
+    white-space: normal;
+}
