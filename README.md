@@ -19,6 +19,7 @@ Eigenständige Open-Source-Firmware, Hardware-Level **QEMU-Emulator**, eigenes *
 CustomVoCat/
 ├── firmware/                  # ESP-IDF (>= 5.5) Firmware für ESP-VoCat v1.2 (ESP32-S3)
 ├── realtime_server/           # Lokaler Realtime-Server, OpenAI-Proxy, UPnP/yt-dlp-MCP & Docker-Release-Bundle
+│   └── searmcp/               # Eingebetteter SearMCP Web-Suche/Research-MCP-Server (für SearXNG)
 ├── wakeword_trainer/          # PyTorch-Trainingspipeline & Int8-C-Exporter für „Hey, VoCat!“
 ├── user-docs/                 # MkDocs-Quellen (ReadTheDocs-Theme) für das Benutzerhandbuch
 ├── docs/                      # Gebaute statische Benutzerdoku (GitHub Pages)

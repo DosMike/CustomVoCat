@@ -7,7 +7,7 @@ VERSION="${VERSION:-$(date +%Y%m%d)}"
 OUT_ROOT="${REPO_ROOT}/dist"
 BUNDLE_NAME="customvocat-server-${VERSION}"
 BUNDLE_DIR="${OUT_ROOT}/${BUNDLE_NAME}"
-SEARMCP_SRC="${SEARMCP_SRC:-${REPO_ROOT}/../SearMCP}"
+SEARMCP_SRC="${SEARMCP_SRC:-${SCRIPT_DIR}/searmcp}"
 BUNDLE_INCLUDE_WHISPER="${BUNDLE_INCLUDE_WHISPER:-0}"
 
 echo "=== Building CustomVoCat Offline Release Bundle (${BUNDLE_NAME}) ==="
@@ -16,15 +16,15 @@ echo "=== Building CustomVoCat Offline Release Bundle (${BUNDLE_NAME}) ==="
 echo "[1/5] Building customvocat-server:latest ..."
 docker build -t customvocat-server:latest -t "customvocat-server:${VERSION}" "${SCRIPT_DIR}"
 
-# 2. Ensure customvocat-searmcp:latest image exists
-echo "[2/5] Preparing customvocat-searmcp:latest ..."
-if docker image inspect searmcp-searmcp:latest >/dev/null 2>&1; then
+# 2. Build customvocat-searmcp:latest from bundled realtime_server/searmcp/
+echo "[2/5] Building customvocat-searmcp:latest from ${SEARMCP_SRC} ..."
+if [ -f "${SEARMCP_SRC}/Dockerfile" ]; then
+    docker build -t customvocat-searmcp:latest -t "customvocat-searmcp:${VERSION}" "${SEARMCP_SRC}"
+elif docker image inspect searmcp-searmcp:latest >/dev/null 2>&1; then
     docker tag searmcp-searmcp:latest customvocat-searmcp:latest
     docker tag searmcp-searmcp:latest "customvocat-searmcp:${VERSION}"
-elif [ -f "${SEARMCP_SRC}/Dockerfile" ]; then
-    docker build -t customvocat-searmcp:latest -t "customvocat-searmcp:${VERSION}" "${SEARMCP_SRC}"
 else
-    echo "ERROR: Neither local image 'searmcp-searmcp:latest' nor Dockerfile at ${SEARMCP_SRC} found." >&2
+    echo "ERROR: Neither Dockerfile at ${SEARMCP_SRC} nor local image 'searmcp-searmcp:latest' found." >&2
     exit 1
 fi
 

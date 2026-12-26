@@ -537,11 +537,11 @@ static void mic_wakeword_task(void *arg)
             .mic_num       = 1,
             .ref_num       = 1,
             .out_num       = 1,
-            .filter_length = 6, /* ~96 ms adaptive echo tail (I2S DMA + enclosure echo) */
+            .filter_length = 8, /* ~128 ms adaptive echo tail (I2S TX/RX DMA + enclosure echo) */
             .sample_rate   = VOCAT_AUDIO_DEFAULT_SAMPLE_RATE,
             .caps          = MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT,
-            .mode          = AEC_MODE_VOIP_LOW_COST,
-            .nlp_level     = AEC_NLP_LEVEL_VERYAGGR,
+            .mode          = AEC_MODE_FD_LOW_COST,   /* Dedicated full-duplex double-talk mode */
+            .nlp_level     = AEC_NLP_LEVEL_AGGR,     /* Strong echo suppression without crushing user voice */
         };
         aec = aec_create_from_config(&aec_cfg);
         if (aec) {
@@ -558,9 +558,9 @@ static void mic_wakeword_task(void *arg)
     }
 
     /* WebRTC VAD (pure C fixed-point) for echo-safe near-end speech verification during barge-in */
-    vad_handle_t vad = vad_create(VAD_MODE_3);
+    vad_handle_t vad = vad_create(VAD_MODE_2);
     if (vad) {
-        ESP_LOGI(TAG, "WebRTC VAD ready for barge-in detection (mode=3)");
+        ESP_LOGI(TAG, "WebRTC VAD ready for barge-in detection (mode=2)");
     }
 
     /* 16-byte aligned audio buffers (required by ESP-SR aec_process) */
@@ -585,6 +585,9 @@ static void mic_wakeword_task(void *arg)
     }
 
     uint32_t last_wake_ms = 0;
+    uint32_t last_barge_log_ms = 0;
+    uint32_t last_speak_epoch = 0;
+    float echo_floor = 0.006f;
     int barge_hits = 0;
     int barge_misses = 0;
 
@@ -621,6 +624,14 @@ static void mic_wakeword_task(void *arg)
                     continue;
                 }
 
+                if (s_ai_speak_start_ms != last_speak_epoch) {
+                    last_speak_epoch = s_ai_speak_start_ms;
+                    echo_floor = 0.006f;
+                    barge_hits = 0;
+                    barge_misses = 0;
+                    preroll_cnt = 0;
+                }
+
                 /* Store AEC-cleaned frame in circular pre-roll ring */
                 for (size_t i = 0; i < got; ++i) {
                     preroll_rb[preroll_wr] = clean_pcm[i];
@@ -629,6 +640,7 @@ static void mic_wakeword_task(void *arg)
                 preroll_cnt += got;
                 if (preroll_cnt > PREROLL_CAP) preroll_cnt = PREROLL_CAP;
 
+                float raw_rms   = compute_ac_rms(pcm, got);
                 float clean_rms = compute_ac_rms(clean_pcm, got);
                 float ref_rms   = compute_ac_rms(ref_pcm, got);
                 bool vad_speech = true;
@@ -636,29 +648,61 @@ static void mic_wakeword_task(void *arg)
                     vad_speech = (vad_process(vad, clean_pcm, 16000, 30) == VAD_SPEECH);
                 }
 
-                /* Dynamic echo-safe threshold: stricter while speaker is loud or AEC is warming up */
-                float thresh = 0.042f + ref_rms * 0.14f;
-                if ((now - s_ai_speak_start_ms) < 280U) {
-                    thresh *= 1.65f;
+                uint32_t speak_age_ms = now - s_ai_speak_start_ms;
+                float vol_scale = (float)s_media.volume / 100.0f;
+                if (vol_scale < 0.25f) vol_scale = 0.25f;
+
+                /* During first 220 ms of AI speech, calibrate adaptive residual-echo floor for this volume/room */
+                if (speak_age_ms < 220U) {
+                    echo_floor = echo_floor * 0.65f + clean_rms * 0.35f;
+                    barge_hits = 0;
+                    barge_misses = 0;
+                    if (s_mic_cb) s_mic_cb(zero_pcm, got);
+                    continue;
                 }
 
-                if (vad_speech && clean_rms >= thresh) {
+                /* Volume-scaled + adaptive-floor echo-safe threshold:
+                 * - Lowers naturally at normal volume so conversational speech interrupts cleanly
+                 * - Rises automatically if residual echo is higher so VoCat NEVER self-triggers */
+                float floor_thresh = echo_floor * 2.15f + 0.009f;
+                float ref_thresh   = 0.015f + ref_rms * vol_scale * 0.055f;
+                float thresh       = (floor_thresh > ref_thresh) ? floor_thresh : ref_thresh;
+                if (thresh < 0.018f) thresh = 0.018f;
+                if (thresh > 0.085f) thresh = 0.085f;
+
+                bool frame_hit = (vad_speech && clean_rms >= thresh) ||
+                                 (clean_rms >= thresh * 1.85f);
+
+                if (frame_hit) {
                     barge_hits++;
                     barge_misses = 0;
                 } else {
+                    /* Slowly track residual-echo baseline when no near-end speech is active */
+                    float alpha = (clean_rms > echo_floor) ? 0.06f : 0.03f;
+                    echo_floor = echo_floor * (1.0f - alpha) + clean_rms * alpha;
                     if (++barge_misses >= 2) {
                         barge_hits = 0;
                     }
                 }
 
-                if (barge_hits >= 5) {
-                    /* ~160 ms of sustained near-end speech confirmed -> immediate barge-in! */
+                if ((now - last_barge_log_ms) >= 1500U) {
+                    last_barge_log_ms = now;
+                    ESP_LOGI(TAG, "Barge-in watch: raw=%.3f clean=%.3f ref=%.3f floor=%.3f thresh=%.3f vad=%d hits=%d",
+                             raw_rms, clean_rms, ref_rms, echo_floor, thresh, vad_speech ? 1 : 0, barge_hits);
+                }
+
+                if (barge_hits >= 3) {
+                    /* ~96 ms of sustained near-end speech confirmed -> immediate barge-in! */
                     size_t start = (preroll_wr + PREROLL_CAP - preroll_cnt) % PREROLL_CAP;
                     for (size_t i = 0; i < preroll_cnt; ++i) {
                         preroll_lin[i] = preroll_rb[(start + i) % PREROLL_CAP];
                     }
-                    ESP_LOGI(TAG, ">>> BARGE-IN DETECTED (clean_rms=%.3f, ref_rms=%.3f, thresh=%.3f, preroll=%u) <<<",
-                             clean_rms, ref_rms, thresh, (unsigned)preroll_cnt);
+                    ESP_LOGI(TAG, ">>> BARGE-IN DETECTED (raw=%.3f clean=%.3f ref=%.3f floor=%.3f thresh=%.3f preroll=%u) <<<",
+                             raw_rms, clean_rms, ref_rms, echo_floor, thresh, (unsigned)preroll_cnt);
+                    char bmsg[96];
+                    snprintf(bmsg, sizeof(bmsg), "Sprachunterbrechung erkannt (clean=%.3f, thresh=%.3f)",
+                             clean_rms, thresh);
+                    vocat_diag_log(VOCAT_DIAG_INFO, "AUDIO", "BARGE_IN", bmsg);
                     s_aec_ref_tail = s_aec_ref_head;
                     vocat_realtime_barge_in(preroll_lin, preroll_cnt);
                     /* Clear echo-tail guard AFTER set_ai_speaking(false) so live speech follows pre-roll with zero gap! */

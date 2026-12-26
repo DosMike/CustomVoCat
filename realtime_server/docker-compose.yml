@@ -1,4 +1,42 @@
 services:
+  searxng:
+    image: searxng/searxng:latest
+    container_name: vocat-searxng-local
+    restart: unless-stopped
+    environment:
+      SEARXNG_BASE_URL: "http://searxng:8080/"
+      SEARXNG_SECRET: "${SEARXNG_SECRET:-vocat-local-searxng-secret-change-me}"
+      UWSGI_WORKERS: "2"
+      UWSGI_THREADS: "2"
+    volumes:
+      - ./searxng/settings.yml:/etc/searxng/settings.yml:ro
+      - searxng-cache:/var/cache/searxng
+    networks:
+      - default
+
+  searmcp:
+    build:
+      context: ./searmcp
+      dockerfile: Dockerfile
+    image: customvocat-searmcp:latest
+    container_name: vocat-searmcp-local
+    restart: unless-stopped
+    depends_on:
+      - searxng
+    environment:
+      MCP_HOST: "0.0.0.0"
+      MCP_PORT: "8787"
+      SEARXNG_URL: "http://searxng:8080"
+      SEARMCP_SEARCH_CACHE_TTL_MS: "600000"
+      SEARMCP_DOC_CACHE_TTL_MS: "900000"
+      SEARMCP_SEARXNG_MAX_CONCURRENCY: "2"
+      SEARMCP_SEARXNG_MIN_INTERVAL_MS: "1000"
+      SEARMCP_FETCH_PER_HOST_CONCURRENCY: "2"
+      SEARMCP_FETCH_PER_HOST_INTERVAL_MS: "1000"
+      SEARMCP_STRUCTURED_OUTPUT: "false"
+    networks:
+      - default
+
   llama-server:
     image: ghcr.io/ggml-org/llama.cpp:server-vulkan
     container_name: vocat-llama-vulkan
@@ -58,9 +96,9 @@ services:
     depends_on:
       - llama-server
       - upnp-mcp
+      - searmcp
     networks:
       - default
-      - searmcp-net
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
@@ -114,7 +152,5 @@ services:
       - "--image-responses"
       - "omit"
 
-networks:
-  searmcp-net:
-    external: true
-    name: searmcp_searmcp-net
+volumes:
+  searxng-cache:

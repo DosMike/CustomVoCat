@@ -918,6 +918,15 @@ static void handle_ws_message(rt_conn_t *c, const char *msg, size_t len)
         const char *msg_s = (emsg && emsg[0]) ? emsg : "Unbekannter KI-Fehler";
         const char *code_s = (ecode && ecode[0]) ? ecode : "RT_API_ERROR";
 
+        /* Benign race when barge-in sends response.cancel after server already finished streaming audio */
+        if (strstr(code_s, "cancel_not_active") != NULL ||
+            strstr(msg_s, "no active response") != NULL ||
+            strstr(msg_s, "Cancellation failed") != NULL) {
+            ESP_LOGI(TAG, "Ignoring benign cancel race [%s]: %s", code_s, msg_s);
+            cJSON_Delete(root);
+            return;
+        }
+
         const char *title = "KI-FEHLER";
         bool fatal = false;
         if ((ecode && (strstr(ecode, "api_key") || strstr(ecode, "auth"))) ||
@@ -1192,11 +1201,15 @@ static void realtime_task(void *arg)
         /* 0. Inject any scheduled wakeup prompt even on an already-open session */
         flush_pending_wakeup_prompt(&conn);
 
-        /* 0a. Send immediate response.cancel on user barge-in */
+        /* 0a. Send immediate response.cancel on user barge-in (only if upstream response is still active) */
         if (s_barge_in_cancel_req) {
             s_barge_in_cancel_req = false;
-            ESP_LOGI(TAG, "Barge-in -> sending response.cancel to server");
-            ws_send_text(&conn, "{\"type\":\"response.cancel\"}");
+            if (s_turn_busy) {
+                ESP_LOGI(TAG, "Barge-in -> sending response.cancel to server");
+                ws_send_text(&conn, "{\"type\":\"response.cancel\"}");
+            } else {
+                ESP_LOGI(TAG, "Barge-in -> flushed local TTS buffer (upstream response already done)");
+            }
         }
 
         /* 0b. Cleanly end session once LLM's farewell audio finishes draining from PSRAM */

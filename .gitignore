@@ -13,6 +13,8 @@ qemu/roms/*.img
 realtime_server/models/
 realtime_server/cache/
 realtime_server/.env
+realtime_server/searmcp/node_modules/
+realtime_server/searmcp/dist/
 dist/
 user-docs/site/
 /*.bin
