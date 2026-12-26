@@ -170,8 +170,13 @@ static int decode_utf8_glyphs(const char *txt, uint8_t *out, int max_out)
     return n;
 }
 
-static void draw_glyph(uint16_t *fb, int x, int y, uint8_t g, int scale, uint16_t color)
+static void draw_glyph_clipped(uint16_t *fb, int x, int y, uint8_t g, int scale, uint16_t color,
+                               int clip_x0, int clip_x1)
 {
+    if (clip_x0 < 0) clip_x0 = 0;
+    if (clip_x1 > VOCAT_DISPLAY_WIDTH) clip_x1 = VOCAT_DISPLAY_WIDTH;
+    if (x + 5 * scale <= clip_x0 || x >= clip_x1) return;
+
     const uint8_t *col_data = FONT5X7[0];
     if (g >= 0x80 && g < (uint8_t)(0x80 + sizeof(FONT5X7_DE) / sizeof(FONT5X7_DE[0]))) {
         col_data = FONT5X7_DE[g - 0x80];
@@ -190,12 +195,98 @@ static void draw_glyph(uint16_t *fb, int x, int y, uint8_t g, int scale, uint16_
                     if (py < s_clip_y_min || py >= s_clip_y_max) continue;
                     for (int sx = 0; sx < scale; ++sx) {
                         int px = x + col * scale + sx;
-                        if ((unsigned)px < VOCAT_DISPLAY_WIDTH) {
+                        if (px >= clip_x0 && px < clip_x1) {
                             fb[py * VOCAT_DISPLAY_WIDTH + px] = color;
                         }
                     }
                 }
             }
+        }
+    }
+}
+
+static void draw_glyph(uint16_t *fb, int x, int y, uint8_t g, int scale, uint16_t color)
+{
+    draw_glyph_clipped(fb, x, y, g, scale, color, 0, VOCAT_DISPLAY_WIDTH);
+}
+
+static uint32_t fnv1a_str(const char *s)
+{
+    uint32_t h = 2166136261U;
+    if (!s) return h;
+    for (const unsigned char *p = (const unsigned char *)s; *p; ++p) {
+        h ^= (uint32_t)(*p);
+        h *= 16777619U;
+    }
+    return h;
+}
+
+/* Smooth pixel marquee inside [x_left, x_right): centers short text, scrolls long text seamlessly */
+static void draw_text_marquee_centered(uint16_t *fb, int cy, int x_left, int x_right,
+                                       const char *txt, int scale, uint16_t color,
+                                       uint32_t now_ms, uint32_t *state_hash, uint32_t *state_t0_ms)
+{
+    if (!txt || !txt[0] || x_right <= x_left) return;
+    uint8_t glyphs[128];
+    int len = decode_utf8_glyphs(txt, glyphs, (int)(sizeof(glyphs) - 1));
+    if (len <= 0) return;
+
+    int char_w = 6 * scale;
+    int text_w = len * char_w;
+    int win_w  = x_right - x_left;
+
+    if (text_w <= win_w) {
+        int x0 = x_left + (win_w - text_w) / 2;
+        for (int i = 0; i < len; ++i) {
+            draw_glyph_clipped(fb, x0 + i * char_w, cy, glyphs[i], scale, color, x_left, x_right);
+        }
+        return;
+    }
+
+    uint32_t h = fnv1a_str(txt);
+    if (state_hash && state_t0_ms && *state_hash != h) {
+        *state_hash  = h;
+        *state_t0_ms = now_ms;
+    }
+    uint32_t t0 = state_t0_ms ? *state_t0_ms : 0;
+
+    static const uint8_t sep_g[7] = {' ', ' ', ' ', '-', ' ', ' ', ' '};
+    int sep_w  = 7 * char_w;
+    int loop_w = text_w + sep_w;
+
+    const uint32_t pause_ms = 1600U;
+    const uint32_t speed_px = 42U; /* pixels per second */
+    uint32_t scroll_ms = (uint32_t)(((uint64_t)loop_w * 1000ULL) / speed_px);
+    if (scroll_ms < 500U) scroll_ms = 500U;
+    uint32_t cycle_ms = pause_ms + scroll_ms;
+    uint32_t elapsed  = (now_ms - t0) % cycle_ms;
+    int offset_px = (elapsed <= pause_ms)
+                        ? 0
+                        : (int)(((uint64_t)(elapsed - pause_ms) * speed_px) / 1000ULL);
+    if (offset_px >= loop_w) offset_px %= loop_w;
+
+    int base_x = x_left - offset_px;
+    /* Copy 1 */
+    for (int i = 0; i < len; ++i) {
+        int gx = base_x + i * char_w;
+        if (gx + char_w > x_left && gx < x_right) {
+            draw_glyph_clipped(fb, gx, cy, glyphs[i], scale, color, x_left, x_right);
+        }
+    }
+    /* Separator */
+    int sep_x = base_x + text_w;
+    for (int i = 0; i < 7; ++i) {
+        int gx = sep_x + i * char_w;
+        if (gx + char_w > x_left && gx < x_right) {
+            draw_glyph_clipped(fb, gx, cy, sep_g[i], scale, color, x_left, x_right);
+        }
+    }
+    /* Copy 2 (wrap-around) */
+    int copy2_x = base_x + loop_w;
+    for (int i = 0; i < len; ++i) {
+        int gx = copy2_x + i * char_w;
+        if (gx + char_w > x_left && gx < x_right) {
+            draw_glyph_clipped(fb, gx, cy, glyphs[i], scale, color, x_left, x_right);
         }
     }
 }
@@ -1468,11 +1559,13 @@ static void render_companion_face(uint16_t *fb, uint32_t now_ms, float gaze_x, f
         draw_text_centered(fb, 268, st_lbl, 2, vocat_rgb565(185, 205, 228));
     } else if (show_media_ui) {
         /* Media Playback Controls (only when no Voice Session is active): Prev | Play/Pause | Next | Stop */
-        char title_clip[22];
+        static uint32_t s_media_title_hash = 0;
+        static uint32_t s_media_title_t0   = 0;
         const char *raw_t = (ms.state == VOCAT_MEDIA_PAUSED && !ms.title[0]) ? "PAUSE" :
                             (ms.title[0] ? ms.title : "MEDIA");
-        strlcpy(title_clip, raw_t, sizeof(title_clip));
-        draw_text_centered(fb, 232, title_clip, 2, vocat_rgb565(245, 225, 185));
+        draw_text_marquee_centered(fb, 232, 42, 318, raw_t, 2,
+                                   vocat_rgb565(245, 225, 185), now_ms,
+                                   &s_media_title_hash, &s_media_title_t0);
 
         uint16_t b_bg     = vocat_rgb565(26, 36, 54);
         uint16_t b_border = vocat_rgb565(74, 98, 132);
@@ -1835,8 +1928,12 @@ static void ui_task(void *arg)
             if (s_showing_image && s_img_fb) {
                 memcpy(fb, s_img_fb, VOCAT_DISPLAY_WIDTH * VOCAT_DISPLAY_HEIGHT * sizeof(uint16_t));
                 if (s_img_caption[0]) {
+                    static uint32_t s_img_cap_hash = 0;
+                    static uint32_t s_img_cap_t0   = 0;
                     fill_rounded_rect(fb, 40, 294, 280, 28, 10, vocat_rgb565(12, 16, 26));
-                    draw_text_centered(fb, 301, s_img_caption, 2, vocat_rgb565(240, 248, 255));
+                    draw_text_marquee_centered(fb, 301, 56, 304, s_img_caption, 2,
+                                               vocat_rgb565(240, 248, 255), now,
+                                               &s_img_cap_hash, &s_img_cap_t0);
                 }
             } else {
                 render_companion_face(fb, now, gx, gy, blink);

@@ -36,18 +36,23 @@ services:
       - "on"
 
   upnp-mcp:
-    image: python:3.12-slim
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: customvocat-server:latest
     container_name: vocat-upnp-mcp
     restart: unless-stopped
     network_mode: host
     volumes:
       - ./upnp_mcp_server.py:/app/upnp_mcp_server.py:ro
+      - ./yt_audio.py:/app/yt_audio.py:ro
     command: ["python3", "/app/upnp_mcp_server.py", "--host", "0.0.0.0", "--port", "8932"]
 
   vocat-realtime:
     build:
       context: .
       dockerfile: Dockerfile
+    image: customvocat-server:latest
     container_name: vocat-realtime-local
     restart: unless-stopped
     depends_on:
@@ -74,6 +79,9 @@ services:
       SKIP_LOCAL_SPEECH: "${SKIP_LOCAL_SPEECH:-false}"
       VOCAT_SERVER_API_KEY: "${VOCAT_SERVER_API_KEY:-}"
       MCP_CONFIG_PATH: "/app/mcp_servers.json"
+      PLAYWRIGHT_MCP_URL: "${PLAYWRIGHT_MCP_URL:-http://host.docker.internal:8931/mcp}"
+      YT_CACHE_TTL_HOURS: "${YT_CACHE_TTL_HOURS:-24}"
+      YT_CACHE_MAX_MB: "${YT_CACHE_MAX_MB:-512}"
       WHISPER_MODEL: "${WHISPER_MODEL:-small}"
       WHISPER_LANGUAGE: "${WHISPER_LANGUAGE:-de}"
       WHISPER_DEVICE: "${WHISPER_DEVICE:-cpu}"
@@ -81,6 +89,30 @@ services:
       WHISPER_THREADS: "${WHISPER_THREADS:-8}"
       PIPER_VOICE: "${PIPER_VOICE:-de_DE-thorsten-medium}"
       PIPER_VOICE_PATH: "/opt/voices/de_DE-thorsten-medium.onnx"
+
+  playwright:
+    image: mcr.microsoft.com/playwright/mcp:latest
+    container_name: vocat-playwright-mcp
+    profiles: ["playwright"]
+    restart: unless-stopped
+    init: true
+    shm_size: "1gb"
+    networks:
+      - default
+    entrypoint: ["node", "cli.js"]
+    command:
+      - "--headless"
+      - "--browser"
+      - "chromium"
+      - "--no-sandbox"
+      - "--host"
+      - "0.0.0.0"
+      - "--port"
+      - "8931"
+      - "--allowed-hosts"
+      - "*"
+      - "--image-responses"
+      - "omit"
 
 networks:
   searmcp-net:

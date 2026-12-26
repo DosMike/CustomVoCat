@@ -127,13 +127,15 @@
     </li>
         </ul>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="../medien-und-bilder/#2-internetradio">2. Internetradio</a>
+    <li class="toctree-l2"><a class="reference internal" href="../medien-und-bilder/#2-online-musik-podcasts-yt-dlp-audio-stream">2. Online-Musik &amp; Podcasts (yt-dlp Audio-Stream)</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="../medien-und-bilder/#3-wiedergabe-steuern">3. Wiedergabe steuern</a>
+    <li class="toctree-l2"><a class="reference internal" href="../medien-und-bilder/#3-internetradio">3. Internetradio</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="../medien-und-bilder/#4-vocat-als-upnpdlna-mediarenderer-nutzen">4. VoCat als UPnP/DLNA MediaRenderer nutzen</a>
+    <li class="toctree-l2"><a class="reference internal" href="../medien-und-bilder/#4-wiedergabe-steuern">4. Wiedergabe steuern</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="../medien-und-bilder/#5-bilder-anzeigen">5. Bilder anzeigen</a>
+    <li class="toctree-l2"><a class="reference internal" href="../medien-und-bilder/#5-vocat-als-upnpdlna-mediarenderer-nutzen">5. VoCat als UPnP/DLNA MediaRenderer nutzen</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../medien-und-bilder/#6-bilder-anzeigen">6. Bilder anzeigen</a>
         <ul>
     <li class="toctree-l3"><a class="reference internal" href="../medien-und-bilder/#per-sprache-zeig-mir-ein-bild-von">Per Sprache („Zeig mir ein Bild von…“)</a>
     </li>
@@ -355,16 +357,16 @@ OPENAI_API_KEY=</code></pre></li>
    <em>(Das Skript führt <code>docker load -i images.tar.gz</code> und <code>docker compose up -d</code> automatisch aus. Danach erscheinen die Container auch im <strong>Synology Container Manager</strong>.)</em></li>
 <li><strong>Health-Check prüfen:</strong>
    <pre class="highlight"><code class="language-bash">curl -s http://127.0.0.1:8765/health</code></pre>
-   Unter <code>mcp.tools</code> sollten alle 7 lokalen Werkzeuge (<code>web_search</code>, <code>web_research</code>, <code>upnp_list_servers</code>, <code>upnp_search_audio</code>, <code>upnp_browse</code>, <code>radio_search</code>, <code>image_search</code>) sichtbar sein.</li>
+   Unter <code>mcp.tools</code> sollten alle lokalen Werkzeuge (<code>web_search</code>, <code>web_research</code>, <code>upnp_list_servers</code>, <code>upnp_search_audio</code>, <code>upnp_browse</code>, <code>radio_search</code>, <code>image_search</code>, <code>yt_search_audio</code>) sichtbar sein, sowie <code>yt_cache</code> mit <code>ttl_hours: 24</code>.</li>
 <li><strong>In der VoCat Web-UI eintragen:</strong></li>
 <li><strong>Realtime URL:</strong> <code>ws://&lt;NAS-IP&gt;:8765/v1/realtime/proxy</code></li>
 <li><strong>Modell:</strong> <code>gpt-realtime-1.5</code></li>
 <li><strong>API-Key:</strong> dein OpenAI-Key (<code>sk-…</code>)</li>
 </ol>
 <div class="admonition tip">
-<p class="admonition-title">Synology DSM-Firewall</p>
+<p class="admonition-title">Synology DSM-Firewall &amp; optionales Headless-Playwright</p>
 <p>Wenn die Synology-Firewall aktiv ist, lege unter <strong>DSM → Systemsteuerung → Sicherheit → Firewall</strong> eine Regel an, die das Docker-Subnetz (<code>172.16.0.0</code> / Maske <code>255.240.0.0</code>) zulässt – sowie TCP-Port <code>8765</code> aus dem Heimnetz für deinen VoCat. So funktionieren DNS, <code>upnp-mcp</code> (Port <code>8932</code>) und SearXNG ohne Reibung.
-Das optionale <code>playwright</code>-MCP in <code>mcp_servers.json</code> kann auf der NAS auf <code>"enabled": false</code> gesetzt werden (es wird sonst einfach ohne Fehler übersprungen).</p>
+Wenn du auf dem NAS zusätzlich <strong>Headless-Playwright</strong> für Webseiten-Automatisierung nutzen möchtest, trage in <code>.env</code> <code>PLAYWRIGHT_MCP_URL=http://playwright:8931/mcp</code> ein und starte mit <code>sudo docker compose --profile playwright up -d</code> (sonst wird <code>playwright</code> einfach ohne Fehler übersprungen).</p>
 </div>
 <h3 id="wichtigste-env-einstellungen">Wichtigste <code>.env</code>-Einstellungen<a class="headerlink" href="#wichtigste-env-einstellungen" title="Permanent link">&para;</a></h3>
 <table>
@@ -421,6 +423,21 @@ Das optionale <code>playwright</code>-MCP in <code>mcp_servers.json</code> kann 
 <td style="text-align: left;"><em>(leer)</em></td>
 <td style="text-align: left;">Optionales gemeinsames Passwort für den Zugriff auf den lokalen WebSocket-Server</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>YT_CACHE_TTL_HOURS</code></td>
+<td style="text-align: left;"><code>24</code></td>
+<td style="text-align: left;">Maximale Aufbewahrungsdauer gecachter <code>yt-dlp</code>-MP3s in Stunden (strikt ab Download)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>YT_CACHE_MAX_MB</code></td>
+<td style="text-align: left;"><code>512</code></td>
+<td style="text-align: left;">Maximale Cache-Größe für <code>yt-dlp</code>-MP3s in MB</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>PLAYWRIGHT_MCP_URL</code></td>
+<td style="text-align: left;"><code>http://host.docker.internal:8931/mcp</code></td>
+<td style="text-align: left;">URL für Playwright-MCP (<code>http://playwright:8931/mcp</code> bei <code>--profile playwright</code>)</td>
+</tr>
 </tbody>
 </table>
 <hr />
@@ -432,7 +449,7 @@ Das optionale <code>playwright</code>-MCP in <code>mcp_servers.json</code> kann 
     "upnp_media": {
       "type": "http",
       "url": "http://host.docker.internal:8932/mcp",
-      "allow_tools": ["upnp_list_servers", "upnp_search_audio", "upnp_browse", "radio_search", "image_search"],
+      "allow_tools": ["upnp_list_servers", "upnp_search_audio", "upnp_browse", "radio_search", "image_search", "yt_search_audio"],
       "enabled": true
     }
   }

@@ -29,7 +29,7 @@ help:
 	@echo "    make local-rt-logs          - Tail local Realtime server logs"
 	@echo "    make release-bundle         - Build offline Docker release bundle (Realtime+UPnP+SearMCP+SearXNG)"
 	@echo "    make docs-serve             - Serve MkDocs user docs (ReadTheDocs theme) on http://127.0.0.1:8000"
-	@echo "    make docs-build             - Build static MkDocs user docs into user-docs/site/"
+	@echo "    make docs-build             - Build static MkDocs user docs into docs/ (GitHub Pages)"
 	@echo "    make docs-fetch             - Download official ESP-VoCat v1.2 PDF schematics & specs"
 	@echo "    make clean                  - Remove emulator & firmware build artifacts"
 
@@ -105,7 +105,7 @@ release-bundle:
 	bash realtime_server/build_release_bundle.sh
 
 docs-fetch:
-	bash docs/reference/fetch_official_docs.sh
+	bash notes/reference/fetch_official_docs.sh
 
 MKDOCS_BIN := $(shell if [ -x .venv-docs/bin/mkdocs ]; then echo .venv-docs/bin/mkdocs; else echo mkdocs; fi)
 

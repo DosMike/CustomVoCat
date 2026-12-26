@@ -6,6 +6,7 @@ ENV PYTHONUNBUFFERED=1 \
 RUN apt-get update && apt-get install -y --no-install-recommends \
         curl \
         ca-certificates \
+        ffmpeg \
         libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
@@ -17,7 +18,8 @@ RUN pip install \
     faster-whisper \
     piper-tts \
     numpy \
-    pillow
+    pillow \
+    yt-dlp
 
 # Pre-download fast, natural German Piper TTS voice (de_DE-thorsten-medium, ~63 MB)
 RUN mkdir -p /opt/voices && \
@@ -28,6 +30,7 @@ RUN mkdir -p /opt/voices && \
 
 WORKDIR /app
 COPY mcp_host.py /app/mcp_host.py
+COPY yt_audio.py /app/yt_audio.py
 COPY server.py /app/server.py
 COPY upnp_mcp_server.py /app/upnp_mcp_server.py
 COPY mcp_servers.json /app/mcp_servers.json

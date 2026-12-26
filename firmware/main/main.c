@@ -111,7 +111,7 @@ void app_main(void)
     ESP_ERROR_CHECK(vocat_display_init(on_pad_press));
     vocat_display_set_mood(VOCAT_UI_THINKING, "Booting...");
 
-    /* 4. Audio Engine (ES8311 + ES7210 + WakeNet9 'Hi, ESP' + MP3/WAV Player) */
+    /* 4. Audio Engine (ES8311 + ES7210 + 'Hey, VoCat!' WakeWord + MP3/WAV Player) */
     ESP_ERROR_CHECK(vocat_audio_init(on_wakeword_detected, on_mic_pcm));
 
     /* 5. Time, SNTP & Persistent Timers/Alarms (max 3) */

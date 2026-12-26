@@ -30,7 +30,16 @@ CustomVoCat kann MP3- und WAV-Streams direkt über HTTP/HTTPS abspielen, lokale 
 
 ---
 
-## 2. Internetradio
+## 2. Online-Musik & Podcasts (`yt-dlp` Audio-Stream)
+
+Wird ein Song oder Podcast lokal auf dem UPnP-Server nicht gefunden – oder fragst du direkt nach YouTube/SoundCloud (z. B. *„Spiel First Day of My Life von Melanie C von YouTube“*) –, nutzt der Server automatisch das MCP-Werkzeug `yt_search_audio` und streamt den reinen Audio-Teil live als 128-kbps-MP3 über `/yt-audio` an VoCat:
+
+- Unterstützt **YouTube, SoundCloud, ARD Audiothek, Bandcamp, Mixcloud** u. v. m. ohne Browser.
+- **Automatischer 24-Stunden-Cache:** Vollständig gestreamte Tracks werden kurzzeitig zwischengespeichert und **strikt nach max. 24 Stunden** (`YT_CACHE_TTL_HOURS=24`, max. `YT_CACHE_MAX_MB=512`) automatisch wieder gelöscht. Vorzeitig abgebrochene Streams hinterlassen keine Restdateien.
+
+---
+
+## 3. Internetradio
 
 Du kannst jeden freien MP3-/WAV-Radiostream direkt per Sprache suchen und starten:
 
@@ -42,9 +51,9 @@ Der Server sucht über **Radio Browser** (`radio_search`) nach funktionierenden 
 
 ---
 
-## 3. Wiedergabe steuern
+## 4. Wiedergabe steuern
 
-Solange ein Medium läuft und keine Sprachsession aktiv ist, zeigt das Display die **Medien-Steuerleiste** direkt unter dem Gesicht:
+Solange ein Medium läuft und keine Sprachsession aktiv ist, zeigt das Display die **Medien-Steuerleiste** direkt unter dem Gesicht (lange Titel scrollen dabei automatisch als flüssiger **Lauftext**):
 
 | Button / Geste | Wirkung |
 | :--- | :--- |
@@ -57,13 +66,13 @@ Solange ein Medium läuft und keine Sprachsession aktiv ist, zeigt das Display d
 
 ---
 
-## 4. VoCat als UPnP/DLNA MediaRenderer nutzen
+## 5. VoCat als UPnP/DLNA MediaRenderer nutzen
 
 CustomVoCat meldet sich zusätzlich selbst als **UPnP AV / DLNA MediaRenderer** im Heimnetz (SSDP Multicast + `/upnp/desc.xml`). Dadurch kannst du Musik auch direkt aus externen Apps (z. B. **BubbleUPnP**, **Symfonium**, **VLC** oder **Home Assistant**) an „CustomVoCat“ senden, pausieren und die Lautstärke regeln.
 
 ---
 
-## 5. Bilder anzeigen
+## 6. Bilder anzeigen
 
 ### Per Sprache (*„Zeig mir ein Bild von…“*)
 

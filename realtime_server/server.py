@@ -29,11 +29,23 @@ import httpx
 import numpy as np
 import websockets
 from fastapi import FastAPI, HTTPException, Response, WebSocket, WebSocketDisconnect
+from fastapi.responses import FileResponse, StreamingResponse
 from faster_whisper import WhisperModel
 from faster_whisper.vad import get_vad_model
 from mcp_host import MCPHostManager
 from PIL import Image, ImageOps
 from piper.voice import PiperVoice
+from yt_audio import (
+    YT_AUDIO_BITRATE,
+    cache_path_for_url,
+    cache_stats,
+    cleanup_yt_cache,
+    format_ffmpeg_headers,
+    get_valid_cached_mp3,
+    is_ytdlp_url,
+    normalize_yt_url,
+    resolve_audio_stream,
+)
 
 logging.basicConfig(
     level=logging.INFO,
@@ -77,6 +89,8 @@ piper_voice: PiperVoice | None = None
 active_piper_voice_name: str = ""
 vad_model: Any = None
 mcp_host: MCPHostManager | None = None
+_yt_cleanup_task: asyncio.Task[None] | None = None
+_yt_last_cleanup_ts: float = 0.0
 _resolved_llm_model: str = ""
 _llm_supports_think_kwargs: bool = LLM_DISABLE_THINKING
 
@@ -180,9 +194,32 @@ async def startup_event() -> None:
     mcp_host = MCPHostManager(MCP_CONFIG_PATH)
     await mcp_host.start()
 
+    # Initial yt-dlp audio cache sweep + periodic 30-min sweeper (strictly enforces <= 24h TTL)
+    global _yt_cleanup_task, _yt_last_cleanup_ts
+    await asyncio.to_thread(cleanup_yt_cache)
+    _yt_last_cleanup_ts = time.monotonic()
+
+    async def _yt_cache_sweeper() -> None:
+        while True:
+            await asyncio.sleep(1800)
+            try:
+                await asyncio.to_thread(cleanup_yt_cache)
+            except Exception as exc:
+                log.debug("YT cache sweeper error: %s", exc)
+
+    _yt_cleanup_task = asyncio.create_task(_yt_cache_sweeper(), name="yt-cache-sweeper")
+
 
 @app.on_event("shutdown")
 async def shutdown_event() -> None:
+    global _yt_cleanup_task
+    if _yt_cleanup_task is not None:
+        _yt_cleanup_task.cancel()
+        try:
+            await _yt_cleanup_task
+        except BaseException:
+            pass
+        _yt_cleanup_task = None
     if mcp_host is not None:
         await mcp_host.close()
 
@@ -214,6 +251,7 @@ async def health() -> dict[str, Any]:
         "llm_models": llm_models,
         "auth_required": bool(VOCAT_SERVER_API_KEY),
         "mcp": mcp_host.status_summary() if mcp_host else {"servers": {}, "tools": []},
+        "yt_cache": cache_stats(),
     }
 
 
@@ -282,6 +320,153 @@ def _rewrite_image_args_for_proxy(args_out: str, ws_host: str) -> str:
     except Exception:
         pass
     return args_out
+
+
+def _proxy_yt_url_if_needed(u: str, ws_host: str) -> str:
+    if not ws_host or not is_ytdlp_url(u):
+        return u
+    clean = normalize_yt_url(u)
+    return f"http://{ws_host}/yt-audio?url={urllib.parse.quote(clean, safe='')}"
+
+
+def _rewrite_media_args_for_yt_proxy(args_out: str, ws_host: str) -> str:
+    """Rewrite YouTube/SoundCloud/ARD Audiothek URLs in media_play_url to our /yt-audio MP3 proxy."""
+    if not ws_host:
+        return args_out
+    try:
+        aobj = json.loads(args_out)
+        changed = False
+        u = (aobj.get("url") or "").strip()
+        if u and is_ytdlp_url(u):
+            aobj["url"] = _proxy_yt_url_if_needed(u, ws_host)
+            changed = True
+        pl = aobj.get("playlist")
+        if isinstance(pl, list):
+            for item in pl:
+                if isinstance(item, dict):
+                    iu = (item.get("url") or "").strip()
+                    if iu and is_ytdlp_url(iu):
+                        item["url"] = _proxy_yt_url_if_needed(iu, ws_host)
+                        changed = True
+        if changed:
+            return json.dumps(aobj, ensure_ascii=False)
+    except Exception:
+        pass
+    return args_out
+
+
+@app.get("/yt-audio")
+async def yt_audio_proxy(url: str) -> Response:
+    """Stream any yt-dlp supported URL (YouTube, SoundCloud, ARD Audiothek, ...) as 128 kbps MP3.
+
+    Uses progressive streaming (tee to temp .part + atomic rename on full completion) with a
+    strict <= 24h auto-expiring disk cache so cached files never accumulate.
+    """
+    global _yt_last_cleanup_ts
+    norm = normalize_yt_url(url)
+    if not norm.startswith(("http://", "https://")):
+        raise HTTPException(status_code=400, detail="Invalid audio URL")
+
+    # Opportunistic cleanup at most once every 5 minutes in addition to the 30-min background sweeper
+    now_mono = time.monotonic()
+    if now_mono - _yt_last_cleanup_ts > 300.0:
+        _yt_last_cleanup_ts = now_mono
+        await asyncio.to_thread(cleanup_yt_cache)
+
+    cached = get_valid_cached_mp3(norm)
+    if cached is not None:
+        log.info("YT audio cache HIT (%s, %.1f KB) for %s", cached.name, cached.stat().st_size / 1024.0, norm[:100])
+        return FileResponse(cached, media_type="audio/mpeg")
+
+    try:
+        meta = await asyncio.to_thread(resolve_audio_stream, norm)
+    except Exception as exc:
+        log.warning("YT audio resolve failed for %s: %s", norm[:120], exc)
+        raise HTTPException(status_code=502, detail=f"Audio extraction failed: {exc}")
+
+    stream_url = meta["stream_url"]
+    is_live = bool(meta.get("is_live"))
+    hdr_str = format_ffmpeg_headers(meta.get("headers") or {})
+
+    cmd = [
+        "ffmpeg",
+        "-hide_banner",
+        "-loglevel", "error",
+        "-reconnect", "1",
+        "-reconnect_streamed", "1",
+        "-reconnect_delay_max", "5",
+    ]
+    if hdr_str:
+        cmd += ["-headers", hdr_str]
+    cmd += [
+        "-i", stream_url,
+        "-vn",
+        "-ar", "44100",
+        "-ac", "2",
+        "-b:a", YT_AUDIO_BITRATE,
+        "-f", "mp3",
+        "pipe:1",
+    ]
+
+    log.info("YT audio streaming MP3 (%s, live=%s) for %s", YT_AUDIO_BITRATE, is_live, meta.get("title") or norm[:80])
+    proc = await asyncio.create_subprocess_exec(
+        *cmd,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+
+    cache_dst = None if is_live else cache_path_for_url(norm)
+    part_path = None if cache_dst is None else cache_dst.with_suffix(f".{uuid.uuid4().hex[:8]}.part")
+
+    async def mp3_generator():
+        part_fh = None
+        written = 0
+        completed = False
+        try:
+            if part_path is not None:
+                part_fh = open(part_path, "wb")
+            assert proc.stdout is not None
+            while True:
+                chunk = await proc.stdout.read(16384)
+                if not chunk:
+                    break
+                if part_fh is not None:
+                    part_fh.write(chunk)
+                written += len(chunk)
+                yield chunk
+            rc = await proc.wait()
+            completed = (rc == 0 and written >= 4096)
+            if rc != 0 and proc.stderr is not None:
+                err_txt = (await proc.stderr.read()).decode("utf-8", errors="ignore").strip()
+                if err_txt:
+                    log.warning("ffmpeg yt-audio exited rc=%d: %s", rc, err_txt[:300])
+        finally:
+            if proc.returncode is None:
+                try:
+                    proc.terminate()
+                    await asyncio.wait_for(proc.wait(), timeout=2.0)
+                except BaseException:
+                    try:
+                        proc.kill()
+                    except BaseException:
+                        pass
+            if part_fh is not None:
+                try:
+                    part_fh.close()
+                except Exception:
+                    pass
+            if part_path is not None and cache_dst is not None:
+                if completed:
+                    try:
+                        os.replace(part_path, cache_dst)
+                        log.info("YT audio cached (%s, %.1f KB, TTL<=24h)", cache_dst.name, written / 1024.0)
+                    except OSError:
+                        part_path.unlink(missing_ok=True)
+                else:
+                    # Aborted early or failed -> immediately remove partial file
+                    part_path.unlink(missing_ok=True)
+
+    return StreamingResponse(mp3_generator(), media_type="audio/mpeg")
 
 
 def resample_pcm16(samples: np.ndarray, src_rate: int, dst_rate: int) -> np.ndarray:
@@ -858,6 +1043,7 @@ class RealtimeSession:
                             args_out = tc["arguments"] or "{}"
                             if tc["name"] == "media_play_url":
                                 args_out = await _enrich_upnp_media_args(args_out, self.session_id)
+                                args_out = _rewrite_media_args_for_yt_proxy(args_out, self.ws.headers.get("host", ""))
                             elif tc["name"] == "display_show_image":
                                 args_out = _rewrite_image_args_for_proxy(args_out, self.ws.headers.get("host", ""))
                             log.info("[%s] Client tool call -> %s(%s)", self.session_id, tc["name"], args_out[:220])
@@ -917,8 +1103,10 @@ MCP_TOOL_GUIDANCE_PROMPT = (
     "Wenn der Nutzer Internetradio oder einen Radiosender hoeren moechte (z.B. Deutschlandfunk, SWR3, Bayern 3, Jazz-Radio), rufe radio_search auf und spiele die gefundene Stream-URL mit media_play_url(url, title) ab. "
     "Wenn der Nutzer ein Bild sehen moechte (z.B. 'Zeig mir ein Bild von einem Weihnachtsbaum', 'Zeig mir eine Katze', 'Wie sieht der Eiffelturm aus'), rufe IMMER ZUERST image_search(query) auf und zeige danach das beste Ergebnis mit display_show_image(url, caption) auf dem Display an (rate niemals eigene Bild-URLs!). "
     "Wenn der Nutzer Musik, ein Hoerspiel, ein Hoerbuch oder lokale Medien abspielen oder anhoeren moechte, "
-    "suche ZUERST auf den lokalen UPnP/DLNA-Medienservern mit upnp_search_audio (und bei Bedarf upnp_browse / upnp_list_servers) "
-    "statt im Web, und spiele die gefundene Audio-URL direkt mit media_play_url auf VoCat ab! "
+    "suche ZUERST auf den lokalen UPnP/DLNA-Medienservern mit upnp_search_audio (und bei Bedarf upnp_browse / upnp_list_servers), "
+    "und spiele die gefundene Audio-URL direkt mit media_play_url auf VoCat ab! "
+    "Wenn ein Song/Track/Podcast lokal auf UPnP nicht gefunden wird ODER der Nutzer ausdruecklich YouTube/SoundCloud/Online-Musik wuenscht, "
+    "rufe yt_search_audio(query) auf und uebergib die gefundene Track-URL direkt an media_play_url(url, title) (der Server wandelt sie automatisch in einen MP3-Stream um). "
     "WICHTIG zum Beenden des Gespraechs: Nach dem Starten einer Audio-/Radio-Wiedergabe (media_play_url mit close_session=true oder anschliessendem end_session) "
     "oder wenn der Nutzer sich verabschiedet ('Tschuess', 'Danke, das wars', 'Fertig'), rufe IMMER end_session auf, damit VoCat die Sprach-Session sauber beendet und die Wiedergabe ungestoert laeuft! "
     "Fuer aktuelles Wissen, Fakten, Nachrichten, Wetter oder Online-Infos nutze die Such-Tools (web_search / web_research) "
@@ -971,7 +1159,7 @@ async def _handle_realtime_proxy(ws: WebSocket, model: str, upstream_base: str) 
     """
     Transparent OpenAI Realtime API Proxy with local LAN MCP Tool Injection & Execution:
       - VoCat audio streams 1:1 with native OpenAI Realtime voice & low latency
-      - Injects all connected local MCP tools (UPnP/HPKNAS, Internet Radio, SearMCP, Playwright)
+      - Injects all connected local MCP tools (UPnP/DLNA, yt-dlp Audio, Internet Radio, SearMCP, Playwright)
         into session.update
       - Intercepts & executes local MCP tool calls right here on the LAN, returning outputs to OpenAI
       - Forwards ESP32 client tool calls (display, media, timers, device_status) to VoCat
@@ -1164,7 +1352,8 @@ async def _handle_realtime_proxy(ws: WebSocket, model: str, upstream_base: str) 
                 else:
                     client_tool_calls_in_resp += 1
                     if name == "media_play_url":
-                        msg["arguments"] = await _enrich_upnp_media_args(args_str, sess_id)
+                        args_enriched = await _enrich_upnp_media_args(args_str, sess_id)
+                        msg["arguments"] = _rewrite_media_args_for_yt_proxy(args_enriched, ws.headers.get("host", ""))
                     elif name == "display_show_image":
                         msg["arguments"] = _rewrite_image_args_for_proxy(args_str, ws.headers.get("host", ""))
                     log.info("[%s] Proxy forwarding client tool -> %s", sess_id, name)

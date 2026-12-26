@@ -1,4 +1,4 @@
-# Build outputs
+# Build outputs & release archives
 emulator/build/
 firmware/build/
 firmware/managed_components/
@@ -14,10 +14,15 @@ realtime_server/models/
 realtime_server/cache/
 realtime_server/.env
 dist/
+user-docs/site/
+/*.bin
+/*.img
+/*.tar
+/*.tar.gz
 
-# Downloaded official binary docs (optional, re-fetch via docs/reference/fetch_official_docs.sh)
-docs/reference/*.pdf
-docs/reference/*.zip
+# Downloaded official binary docs (optional, re-fetch via notes/reference/fetch_official_docs.sh)
+notes/reference/*.pdf
+notes/reference/*.zip
 
 # Python / OS / IDE
 __pycache__/
@@ -27,6 +32,7 @@ __pycache__/
 .venv-ww/
 wakeword_trainer/data/
 wakeword_trainer/voices/
+wakeword_trainer/custom_positives/
 .DS_Store
 .vscode/
 *.o

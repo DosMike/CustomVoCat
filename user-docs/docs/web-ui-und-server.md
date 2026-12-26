@@ -90,15 +90,15 @@ Das Skript baut und exportiert alle benötigten Docker-Images (`customvocat-serv
    ```bash
    curl -s http://127.0.0.1:8765/health
    ```
-   Unter `mcp.tools` sollten alle 7 lokalen Werkzeuge (`web_search`, `web_research`, `upnp_list_servers`, `upnp_search_audio`, `upnp_browse`, `radio_search`, `image_search`) sichtbar sein.
+   Unter `mcp.tools` sollten alle lokalen Werkzeuge (`web_search`, `web_research`, `upnp_list_servers`, `upnp_search_audio`, `upnp_browse`, `radio_search`, `image_search`, `yt_search_audio`) sichtbar sein, sowie `yt_cache` mit `ttl_hours: 24`.
 5. **In der VoCat Web-UI eintragen:**
    - **Realtime URL:** `ws://<NAS-IP>:8765/v1/realtime/proxy`
    - **Modell:** `gpt-realtime-1.5`
    - **API-Key:** dein OpenAI-Key (`sk-…`)
 
-!!! tip "Synology DSM-Firewall"
+!!! tip "Synology DSM-Firewall & optionales Headless-Playwright"
     Wenn die Synology-Firewall aktiv ist, lege unter **DSM → Systemsteuerung → Sicherheit → Firewall** eine Regel an, die das Docker-Subnetz (`172.16.0.0` / Maske `255.240.0.0`) zulässt – sowie TCP-Port `8765` aus dem Heimnetz für deinen VoCat. So funktionieren DNS, `upnp-mcp` (Port `8932`) und SearXNG ohne Reibung.
-    Das optionale `playwright`-MCP in `mcp_servers.json` kann auf der NAS auf `"enabled": false` gesetzt werden (es wird sonst einfach ohne Fehler übersprungen).
+    Wenn du auf dem NAS zusätzlich **Headless-Playwright** für Webseiten-Automatisierung nutzen möchtest, trage in `.env` `PLAYWRIGHT_MCP_URL=http://playwright:8931/mcp` ein und starte mit `sudo docker compose --profile playwright up -d` (sonst wird `playwright` einfach ohne Fehler übersprungen).
 
 ### Wichtigste `.env`-Einstellungen
 
@@ -113,6 +113,9 @@ Das Skript baut und exportiert alle benötigten Docker-Images (`customvocat-serv
 | `WHISPER_MODEL` | `small` | Spracherkennung im lokalen Modus: `tiny`, `base`, `small`, `medium`, `large-v3-turbo` |
 | `PIPER_VOICE` | `de_DE-thorsten-medium` | Deutsche Standardstimme offline im Image; andere Stimmen werden beim Start automatisch geladen |
 | `VOCAT_SERVER_API_KEY` | *(leer)* | Optionales gemeinsames Passwort für den Zugriff auf den lokalen WebSocket-Server |
+| `YT_CACHE_TTL_HOURS` | `24` | Maximale Aufbewahrungsdauer gecachter `yt-dlp`-MP3s in Stunden (strikt ab Download) |
+| `YT_CACHE_MAX_MB` | `512` | Maximale Cache-Größe für `yt-dlp`-MP3s in MB |
+| `PLAYWRIGHT_MCP_URL` | `http://host.docker.internal:8931/mcp` | URL für Playwright-MCP (`http://playwright:8931/mcp` bei `--profile playwright`) |
 
 ---
 
@@ -128,7 +131,7 @@ In `realtime_server/mcp_servers.json` kannst du beliebige Streamable-HTTP MCP-Se
     "upnp_media": {
       "type": "http",
       "url": "http://host.docker.internal:8932/mcp",
-      "allow_tools": ["upnp_list_servers", "upnp_search_audio", "upnp_browse", "radio_search", "image_search"],
+      "allow_tools": ["upnp_list_servers", "upnp_search_audio", "upnp_browse", "radio_search", "image_search", "yt_search_audio"],
       "enabled": true
     }
   }

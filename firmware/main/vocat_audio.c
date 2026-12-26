@@ -500,7 +500,7 @@ static void media_player_task(void *arg)
 }
 
 /* =========================================================================
- * Microphone, ESP-SR AEC Barge-In & WakeNet9 Task (16 kHz Mono)
+ * Microphone, ESP-SR AEC Barge-In & Custom "Hey, VoCat!" WakeWord Task (16 kHz Mono)
  * ========================================================================= */
 
 static float compute_ac_rms(const int16_t *pcm, size_t n)

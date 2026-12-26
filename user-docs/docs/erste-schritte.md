@@ -67,7 +67,7 @@ Wenn noch kein WLAN konfiguriert ist (oder die gespeicherte Verbindung nicht err
    - Klicke auf **„WLAN testen & übernehmen“**.
    - VoCat prüft die Zugangsdaten live gegen deinen Router:
      - **Passwort falsch?** Du bekommst sofort eine klare Meldung in der Web-UI und bleibst sicher im Setup-AP.
-     - **Verbindung erfolgreich?** VoCat speichert das WLAN, zeigt dir die neue **Heimnetz-IP** (z. B. `192.168.2.191`) und schaltet nach ~1,5 Sekunden den Setup-AP sauber ab (reiner STA-Modus für maximale Sicherheit).
+     - **Verbindung erfolgreich?** VoCat speichert das WLAN, zeigt dir die neue **Heimnetz-IP** (z. B. `192.168.1.42`) und schaltet nach ~1,5 Sekunden den Setup-AP sauber ab (reiner STA-Modus für maximale Sicherheit).
 4. **Web-UI im Heimnetz öffnen:**
    - Verbinde Smartphone/PC wieder mit deinem normalen WLAN und öffne `http://<IP>/` oder `http://vocat.local/`.
    - Alternativ kannst du am Display jederzeit von oben nach unten wischen → **`EINSTELLUNGEN`** → **`WIFI`** und den dynamischen **Web-UI-QR-Code** abfotografieren.

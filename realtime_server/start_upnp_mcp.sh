@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Starts/stops the host-side UPnP MediaServer MCP server bound to Docker bridge
-# (172.17.0.1:8932/mcp) so SSDP multicast discovers LAN UPnP servers like HPKNAS723.
+# (172.17.0.1:8932/mcp) so SSDP multicast discovers LAN UPnP servers (Synology NAS, MiniDLNA, etc.).
 set -euo pipefail
 
 CMD="${1:-start}"

@@ -127,13 +127,15 @@
     </li>
         </ul>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#2-internetradio">2. Internetradio</a>
+    <li class="toctree-l2"><a class="reference internal" href="#2-online-musik-podcasts-yt-dlp-audio-stream">2. Online-Musik &amp; Podcasts (yt-dlp Audio-Stream)</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#3-wiedergabe-steuern">3. Wiedergabe steuern</a>
+    <li class="toctree-l2"><a class="reference internal" href="#3-internetradio">3. Internetradio</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#4-vocat-als-upnpdlna-mediarenderer-nutzen">4. VoCat als UPnP/DLNA MediaRenderer nutzen</a>
+    <li class="toctree-l2"><a class="reference internal" href="#4-wiedergabe-steuern">4. Wiedergabe steuern</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#5-bilder-anzeigen">5. Bilder anzeigen</a>
+    <li class="toctree-l2"><a class="reference internal" href="#5-vocat-als-upnpdlna-mediarenderer-nutzen">5. VoCat als UPnP/DLNA MediaRenderer nutzen</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#6-bilder-anzeigen">6. Bilder anzeigen</a>
         <ul>
     <li class="toctree-l3"><a class="reference internal" href="#per-sprache-zeig-mir-ein-bild-von">Per Sprache („Zeig mir ein Bild von…“)</a>
     </li>
@@ -269,7 +271,14 @@
 <p>Der ESP32-S3 dekodiert nativ <strong>MP3</strong> (inkl. Überspringen großer ID3v2-Cover-Tags) und <strong>WAV (PCM)</strong> mit automatischem Resampling auf 16 kHz. Ältere Formate wie <code>.wma</code> oder <code>.flac</code> werden aktuell nicht direkt auf dem ESP dekodiert.</p>
 </div>
 <hr />
-<h2 id="2-internetradio">2. Internetradio<a class="headerlink" href="#2-internetradio" title="Permanent link">&para;</a></h2>
+<h2 id="2-online-musik-podcasts-yt-dlp-audio-stream">2. Online-Musik &amp; Podcasts (<code>yt-dlp</code> Audio-Stream)<a class="headerlink" href="#2-online-musik-podcasts-yt-dlp-audio-stream" title="Permanent link">&para;</a></h2>
+<p>Wird ein Song oder Podcast lokal auf dem UPnP-Server nicht gefunden – oder fragst du direkt nach YouTube/SoundCloud (z. B. <em>„Spiel First Day of My Life von Melanie C von YouTube“</em>) –, nutzt der Server automatisch das MCP-Werkzeug <code>yt_search_audio</code> und streamt den reinen Audio-Teil live als 128-kbps-MP3 über <code>/yt-audio</code> an VoCat:</p>
+<ul>
+<li>Unterstützt <strong>YouTube, SoundCloud, ARD Audiothek, Bandcamp, Mixcloud</strong> u. v. m. ohne Browser.</li>
+<li><strong>Automatischer 24-Stunden-Cache:</strong> Vollständig gestreamte Tracks werden kurzzeitig zwischengespeichert und <strong>strikt nach max. 24 Stunden</strong> (<code>YT_CACHE_TTL_HOURS=24</code>, max. <code>YT_CACHE_MAX_MB=512</code>) automatisch wieder gelöscht. Vorzeitig abgebrochene Streams hinterlassen keine Restdateien.</li>
+</ul>
+<hr />
+<h2 id="3-internetradio">3. Internetradio<a class="headerlink" href="#3-internetradio" title="Permanent link">&para;</a></h2>
 <p>Du kannst jeden freien MP3-/WAV-Radiostream direkt per Sprache suchen und starten:</p>
 <ul>
 <li><em>„Mach bitte Deutschlandfunk an.“</em></li>
@@ -278,8 +287,8 @@
 </ul>
 <p>Der Server sucht über <strong>Radio Browser</strong> (<code>radio_search</code>) nach funktionierenden MP3-Streams, und die Firmware folgt automatisch gängigen HTTP-Weiterleitungen (<code>301</code>, <code>302</code>, <code>307</code>, <code>308</code>), wie sie bei öffentlich-rechtlichen und privaten Sendern üblich sind.</p>
 <hr />
-<h2 id="3-wiedergabe-steuern">3. Wiedergabe steuern<a class="headerlink" href="#3-wiedergabe-steuern" title="Permanent link">&para;</a></h2>
-<p>Solange ein Medium läuft und keine Sprachsession aktiv ist, zeigt das Display die <strong>Medien-Steuerleiste</strong> direkt unter dem Gesicht:</p>
+<h2 id="4-wiedergabe-steuern">4. Wiedergabe steuern<a class="headerlink" href="#4-wiedergabe-steuern" title="Permanent link">&para;</a></h2>
+<p>Solange ein Medium läuft und keine Sprachsession aktiv ist, zeigt das Display die <strong>Medien-Steuerleiste</strong> direkt unter dem Gesicht (lange Titel scrollen dabei automatisch als flüssiger <strong>Lauftext</strong>):</p>
 <table>
 <thead>
 <tr>
@@ -315,10 +324,10 @@
 </tbody>
 </table>
 <hr />
-<h2 id="4-vocat-als-upnpdlna-mediarenderer-nutzen">4. VoCat als UPnP/DLNA MediaRenderer nutzen<a class="headerlink" href="#4-vocat-als-upnpdlna-mediarenderer-nutzen" title="Permanent link">&para;</a></h2>
+<h2 id="5-vocat-als-upnpdlna-mediarenderer-nutzen">5. VoCat als UPnP/DLNA MediaRenderer nutzen<a class="headerlink" href="#5-vocat-als-upnpdlna-mediarenderer-nutzen" title="Permanent link">&para;</a></h2>
 <p>CustomVoCat meldet sich zusätzlich selbst als <strong>UPnP AV / DLNA MediaRenderer</strong> im Heimnetz (SSDP Multicast + <code>/upnp/desc.xml</code>). Dadurch kannst du Musik auch direkt aus externen Apps (z. B. <strong>BubbleUPnP</strong>, <strong>Symfonium</strong>, <strong>VLC</strong> oder <strong>Home Assistant</strong>) an „CustomVoCat“ senden, pausieren und die Lautstärke regeln.</p>
 <hr />
-<h2 id="5-bilder-anzeigen">5. Bilder anzeigen<a class="headerlink" href="#5-bilder-anzeigen" title="Permanent link">&para;</a></h2>
+<h2 id="6-bilder-anzeigen">6. Bilder anzeigen<a class="headerlink" href="#6-bilder-anzeigen" title="Permanent link">&para;</a></h2>
 <h3 id="per-sprache-zeig-mir-ein-bild-von">Per Sprache (<em>„Zeig mir ein Bild von…“</em>)<a class="headerlink" href="#per-sprache-zeig-mir-ein-bild-von" title="Permanent link">&para;</a></h3>
 <ol>
 <li>Sag z. B.: <em>„Zeig mir ein Bild von einem Weihnachtsbaum“</em> oder <em>„Wie sieht ein Roter Panda aus?“</em>.</li>

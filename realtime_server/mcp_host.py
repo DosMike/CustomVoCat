@@ -72,15 +72,35 @@ class RegisteredMCPTool:
         }
 
 
+@dataclass
+class _ServerHandle:
+    """Owns a single MCP server's AsyncExitStack inside one dedicated asyncio.Task.
+
+    AnyIO's streamablehttp_client / sse_client / stdio_client create internal
+    TaskGroups & CancelScopes that MUST be entered and exited in the exact same
+    asyncio Task. Keeping each server in its own owner task guarantees that
+    reconnects triggered from tool-call tasks or shutdowns never violate AnyIO
+    cancel-scope affinity or cancel FastAPI's lifespan task.
+    """
+
+    server_id: str
+    stop_event: asyncio.Event
+    ready_event: asyncio.Event
+    task: asyncio.Task[None] | None = None
+    connected: bool = False
+    error: Exception | None = None
+
+
 class MCPHostManager:
     def __init__(self, config_path: str | Path) -> None:
         self.config_path = Path(config_path)
-        self._stacks: dict[str, AsyncExitStack] = {}
+        self._handles: dict[str, _ServerHandle] = {}
         self._sessions: dict[str, ClientSession] = {}
         self._server_configs: dict[str, dict[str, Any]] = {}
         self._tools: dict[str, RegisteredMCPTool] = {}
         self._server_status: dict[str, dict[str, Any]] = {}
         self._call_locks: dict[str, asyncio.Lock] = {}
+        self._conn_gen: dict[str, int] = {}
 
     async def start(self) -> None:
         if not self.config_path.exists():
@@ -103,38 +123,97 @@ class MCPHostManager:
                 continue
             exp_cfg = _expand_env(cfg)
             self._server_configs[server_id] = exp_cfg
+            self._call_locks.setdefault(server_id, asyncio.Lock())
             await self._connect_server(server_id, exp_cfg)
+
+    async def _stop_handle(self, handle: _ServerHandle) -> None:
+        handle.stop_event.set()
+        task = handle.task
+        if task is None or task.done():
+            return
+        try:
+            await asyncio.wait_for(asyncio.shield(task), timeout=5.0)
+        except asyncio.TimeoutError:
+            log.debug("MCP server '%s' close timed out; cancelling owner task.", handle.server_id)
+            task.cancel()
+            try:
+                await asyncio.wait_for(task, timeout=3.0)
+            except BaseException:
+                pass
+        except BaseException:
+            pass
 
     async def _reconnect_server(self, server_id: str) -> bool:
         cfg = self._server_configs.get(server_id)
         if not cfg:
             return False
-        old_stack = self._stacks.pop(server_id, None)
+        old_handle = self._handles.pop(server_id, None)
         self._sessions.pop(server_id, None)
-        if old_stack is not None:
-            try:
-                await old_stack.aclose()
-            except BaseException:
-                pass
+        if old_handle is not None:
+            await self._stop_handle(old_handle)
         log.info("Reconnecting stale MCP server '%s'...", server_id)
         await self._connect_server(server_id, cfg)
         return server_id in self._sessions
 
-    async def _connect_server(self, server_id: str, cfg: dict[str, Any]) -> None:
-        transport = (cfg.get("type") or "").lower()
-        if not transport:
-            transport = "http" if cfg.get("url") else "stdio"
-
+    def _register_server_tools(
+        self,
+        server_id: str,
+        cfg: dict[str, Any],
+        transport: str,
+        tools: list[Any],
+    ) -> list[str]:
         allow_tools = cfg.get("allow_tools")
         allow_set = set(allow_tools) if isinstance(allow_tools, list) and allow_tools else None
         prefix_always = bool(cfg.get("prefix_tools", False))
 
-        stack = AsyncExitStack()
+        # Remove previous tool registrations belonging ONLY to this server
+        for pub_name in [k for k, v in self._tools.items() if v.server_id == server_id]:
+            del self._tools[pub_name]
+
+        added_names: list[str] = []
+        for t in tools:
+            if allow_set is not None and t.name not in allow_set:
+                continue
+            existing = self._tools.get(t.name)
+            collide = existing is not None and existing.server_id != server_id
+            pub_name = f"{server_id}__{t.name}" if (prefix_always or collide) else t.name
+            schema = getattr(t, "input_schema", None) or getattr(t, "inputSchema", None) or {}
+            self._tools[pub_name] = RegisteredMCPTool(
+                public_name=pub_name,
+                server_id=server_id,
+                remote_name=t.name,
+                description=t.description or "",
+                input_schema=schema if isinstance(schema, dict) else {},
+            )
+            added_names.append(pub_name)
+
+        self._server_status[server_id] = {
+            "connected": True,
+            "transport": transport,
+            "tools": added_names,
+        }
+        return added_names
+
+    async def _run_server_task(self, server_id: str, cfg: dict[str, Any], handle: _ServerHandle) -> None:
+        transport = (cfg.get("type") or "").lower()
+        if not transport:
+            transport = "http" if cfg.get("url") else "stdio"
+
         try:
             if transport in ("http", "streamable-http", "streamable_http", "sse"):
+                url = (cfg.get("url") or "").strip()
+                if not url:
+                    self._server_status[server_id] = {
+                        "connected": False,
+                        "transport": transport,
+                        "error": "disabled (empty URL)",
+                        "tools": [],
+                    }
+                    handle.ready_event.set()
+                    return
                 # Fast TCP reachability probe so an offline optional MCP server doesn't
                 # trigger AnyIO TaskGroup teardown errors inside streamablehttp_client.
-                parsed = urlparse(cfg["url"])
+                parsed = urlparse(url)
                 host = parsed.hostname
                 port = parsed.port or (443 if parsed.scheme == "https" else 80)
                 if host:
@@ -145,88 +224,102 @@ class MCPHostManager:
                     except Exception:
                         pass
 
-            if transport in ("http", "streamable-http", "streamable_http"):
-                url = cfg["url"]
-                headers = cfg.get("headers") or {}
-                log.info("Connecting MCP server '%s' via Streamable HTTP: %s", server_id, url)
-                http_client = None
-                if headers:
-                    http_client = await stack.enter_async_context(
-                        httpx.AsyncClient(headers=headers, timeout=30.0)
-                    )
-                ctx = await stack.enter_async_context(
-                    streamablehttp_client(url, http_client=http_client)
-                )
-                read_stream, write_stream = ctx[0], ctx[1]
-            elif transport == "sse":
-                url = cfg["url"]
-                headers = cfg.get("headers") or {}
-                log.info("Connecting MCP server '%s' via SSE: %s", server_id, url)
-                read_stream, write_stream = await stack.enter_async_context(
-                    sse_client(url, headers=headers or None, timeout=30)
-                )
-            elif transport == "stdio":
-                cmd = cfg["command"]
-                args = cfg.get("args") or []
-                env = {**os.environ, **(cfg.get("env") or {})}
-                log.info("Starting MCP server '%s' via stdio: %s %s", server_id, cmd, " ".join(args))
-                params = StdioServerParameters(command=cmd, args=args, env=env)
-                read_stream, write_stream = await stack.enter_async_context(stdio_client(params))
-            else:
-                raise ValueError(f"Unsupported MCP transport: {transport}")
-
-            session = await stack.enter_async_context(ClientSession(read_stream, write_stream))
-            await asyncio.wait_for(session.initialize(), timeout=20.0)
-            listed = await asyncio.wait_for(session.list_tools(), timeout=20.0)
-
-            self._stacks[server_id] = stack
-            self._sessions[server_id] = session
-            self._call_locks.setdefault(server_id, asyncio.Lock())
-
-            added_names: list[str] = []
-            for t in listed.tools:
-                if allow_set is not None and t.name not in allow_set:
-                    continue
-                existing = self._tools.get(t.name)
-                collide = existing is not None and existing.server_id != server_id
-                pub_name = f"{server_id}__{t.name}" if (prefix_always or collide) else t.name
-                schema = getattr(t, "input_schema", None) or getattr(t, "inputSchema", None) or {}
-                self._tools[pub_name] = RegisteredMCPTool(
-                    public_name=pub_name,
-                    server_id=server_id,
-                    remote_name=t.name,
-                    description=t.description or "",
-                    input_schema=schema if isinstance(schema, dict) else {},
-                )
-                added_names.append(pub_name)
-
-            self._server_status[server_id] = {
-                "connected": True,
-                "transport": transport,
-                "tools": added_names,
-            }
-            log.info("MCP server '%s' ready (%d tools: %s)", server_id, len(added_names), ", ".join(added_names))
-        except Exception as exc:
+            stack = AsyncExitStack()
             try:
-                await stack.aclose()
-            except BaseException:
-                pass
-            log.warning("MCP server '%s' unavailable (%s) — continuing without it.", server_id, exc)
-            self._server_status[server_id] = {
-                "connected": False,
-                "transport": transport,
-                "error": str(exc),
-                "tools": [],
-            }
+                if transport in ("http", "streamable-http", "streamable_http"):
+                    url = cfg["url"]
+                    headers = cfg.get("headers") or {}
+                    log.info("Connecting MCP server '%s' via Streamable HTTP: %s", server_id, url)
+                    http_client = None
+                    if headers:
+                        http_client = await stack.enter_async_context(
+                            httpx.AsyncClient(headers=headers, timeout=30.0)
+                        )
+                    ctx = await stack.enter_async_context(
+                        streamablehttp_client(url, http_client=http_client)
+                    )
+                    read_stream, write_stream = ctx[0], ctx[1]
+                elif transport == "sse":
+                    url = cfg["url"]
+                    headers = cfg.get("headers") or {}
+                    log.info("Connecting MCP server '%s' via SSE: %s", server_id, url)
+                    read_stream, write_stream = await stack.enter_async_context(
+                        sse_client(url, headers=headers or None, timeout=30)
+                    )
+                elif transport == "stdio":
+                    cmd = cfg["command"]
+                    args = cfg.get("args") or []
+                    env = {**os.environ, **(cfg.get("env") or {})}
+                    log.info("Starting MCP server '%s' via stdio: %s %s", server_id, cmd, " ".join(args))
+                    params = StdioServerParameters(command=cmd, args=args, env=env)
+                    read_stream, write_stream = await stack.enter_async_context(stdio_client(params))
+                else:
+                    raise ValueError(f"Unsupported MCP transport: {transport}")
+
+                session = await stack.enter_async_context(ClientSession(read_stream, write_stream))
+                await asyncio.wait_for(session.initialize(), timeout=20.0)
+                listed = await asyncio.wait_for(session.list_tools(), timeout=20.0)
+
+                self._sessions[server_id] = session
+                self._conn_gen[server_id] = self._conn_gen.get(server_id, 0) + 1
+                self._call_locks.setdefault(server_id, asyncio.Lock())
+                added_names = self._register_server_tools(server_id, cfg, transport, listed.tools)
+                handle.connected = True
+                handle.ready_event.set()
+                log.info("MCP server '%s' ready (%d tools: %s)", server_id, len(added_names), ", ".join(added_names))
+
+                # Keep stack alive in THIS exact task until stop_event is signalled
+                await handle.stop_event.wait()
+            finally:
+                # Clear active session before closing so no new calls land on a closing transport
+                if self._handles.get(server_id) is handle:
+                    self._sessions.pop(server_id, None)
+                try:
+                    await stack.aclose()
+                except BaseException as close_exc:
+                    log.debug("MCP server '%s' stack close note: %s", server_id, close_exc)
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:
+            handle.error = exc
+            if not handle.connected:
+                log.warning("MCP server '%s' unavailable (%s) — continuing without it.", server_id, exc)
+                self._server_status[server_id] = {
+                    "connected": False,
+                    "transport": transport,
+                    "error": str(exc),
+                    "tools": self._server_status.get(server_id, {}).get("tools", []),
+                }
+            else:
+                log.debug("MCP server '%s' owner task ended with %s", server_id, exc)
+        finally:
+            if self._handles.get(server_id) is handle:
+                self._sessions.pop(server_id, None)
+                if self._server_status.get(server_id, {}).get("connected"):
+                    self._server_status[server_id]["connected"] = False
+            handle.ready_event.set()
+
+    async def _connect_server(self, server_id: str, cfg: dict[str, Any]) -> None:
+        handle = _ServerHandle(
+            server_id=server_id,
+            stop_event=asyncio.Event(),
+            ready_event=asyncio.Event(),
+        )
+        self._handles[server_id] = handle
+        handle.task = asyncio.create_task(
+            self._run_server_task(server_id, cfg, handle),
+            name=f"mcp-owner-{server_id}",
+        )
+        await handle.ready_event.wait()
+        if not handle.connected and self._handles.get(server_id) is handle:
+            self._handles.pop(server_id, None)
 
     async def close(self) -> None:
-        for sid, stack in list(self._stacks.items()):
-            try:
-                await stack.aclose()
-            except BaseException as exc:
-                log.debug("MCP host close error (%s): %s", sid, exc)
-        self._stacks.clear()
+        handles = list(self._handles.values())
+        self._handles.clear()
         self._sessions.clear()
+        if handles:
+            await asyncio.gather(*(self._stop_handle(h) for h in handles), return_exceptions=True)
         self._tools.clear()
 
     def has_tool(self, name: str) -> bool:
@@ -246,19 +339,20 @@ class MCPHostManager:
         if not reg:
             return json.dumps({"error": f"Unknown MCP tool: {public_name}"})
 
-        session = self._sessions.get(reg.server_id)
-        if not session:
-            return json.dumps({"error": f"MCP server '{reg.server_id}' not connected"})
-
-        lock = self._call_locks[reg.server_id]
+        lock = self._call_locks.setdefault(reg.server_id, asyncio.Lock())
         res = None
         last_exc: Exception | None = None
         for attempt in range(2):
+            gen_before = self._conn_gen.get(reg.server_id, 0)
             try:
                 async with lock:
                     session = self._sessions.get(reg.server_id)
                     if not session:
+                        if attempt == 0 and await self._reconnect_server(reg.server_id):
+                            session = self._sessions.get(reg.server_id)
+                    if not session:
                         raise RuntimeError(f"MCP server '{reg.server_id}' not connected")
+                    gen_before = self._conn_gen.get(reg.server_id, 0)
                     res = await asyncio.wait_for(
                         session.call_tool(reg.remote_name, arguments=arguments or {}),
                         timeout=35.0,
@@ -271,7 +365,10 @@ class MCPHostManager:
                     log.warning("MCP tool %s (%s.%s) error (%s) -> reconnecting & retrying once...",
                                 public_name, reg.server_id, reg.remote_name, exc)
                     async with lock:
-                        reconnected = await self._reconnect_server(reg.server_id)
+                        if self._conn_gen.get(reg.server_id, 0) == gen_before:
+                            reconnected = await self._reconnect_server(reg.server_id)
+                        else:
+                            reconnected = reg.server_id in self._sessions
                     if reconnected:
                         continue
                 break

@@ -8,7 +8,7 @@
     },
     "playwright": {
       "type": "http",
-      "url": "http://host.docker.internal:8931/mcp",
+      "url": "${PLAYWRIGHT_MCP_URL}",
       "allow_tools": [
         "browser_navigate",
         "browser_snapshot",
@@ -28,7 +28,8 @@
         "upnp_search_audio",
         "upnp_browse",
         "radio_search",
-        "image_search"
+        "image_search",
+        "yt_search_audio"
       ],
       "enabled": true
     }

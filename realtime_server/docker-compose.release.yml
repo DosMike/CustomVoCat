@@ -105,9 +105,40 @@ services:
       WHISPER_THREADS: "${WHISPER_THREADS:-8}"
       # --- Piper TTS Stimme ---
       PIPER_VOICE: "${PIPER_VOICE:-de_DE-thorsten-medium}"
-      # --- MCP-Host & UPnP Playlist Enrichment ---
+      # --- MCP-Host, Playwright & UPnP/yt-dlp Audio ---
       MCP_CONFIG_PATH: "/app/mcp_servers.json"
       UPNP_MCP_URL: "http://host.docker.internal:${UPNP_MCP_PORT:-8932}"
+      PLAYWRIGHT_MCP_URL: "${PLAYWRIGHT_MCP_URL:-http://host.docker.internal:8931/mcp}"
+      YT_CACHE_TTL_HOURS: "${YT_CACHE_TTL_HOURS:-24}"
+      YT_CACHE_MAX_MB: "${YT_CACHE_MAX_MB:-512}"
+      YT_AUDIO_BITRATE: "${YT_AUDIO_BITRATE:-128k}"
+
+  # Optionales Headless-Playwright-MCP Profil (z.B. für NAS ohne Desktop, ohne Audio):
+  #   In .env setzen: PLAYWRIGHT_MCP_URL=http://playwright:8931/mcp
+  #   Starten mit:    docker compose --profile playwright up -d
+  playwright:
+    image: mcr.microsoft.com/playwright/mcp:latest
+    container_name: vocat-playwright-mcp
+    profiles: ["playwright"]
+    restart: unless-stopped
+    init: true
+    shm_size: "1gb"
+    networks:
+      - vocat-net
+    entrypoint: ["node", "cli.js"]
+    command:
+      - "--headless"
+      - "--browser"
+      - "chromium"
+      - "--no-sandbox"
+      - "--host"
+      - "0.0.0.0"
+      - "--port"
+      - "8931"
+      - "--allowed-hosts"
+      - "*"
+      - "--image-responses"
+      - "omit"
 
   # Optionales lokales llama.cpp Profil (Vulkan GPU):
   #   docker compose --profile llama-vulkan up -d

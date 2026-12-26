@@ -3,7 +3,7 @@
 Standalone Host-side UPnP / DLNA MediaServer MCP Server (Streamable HTTP JSON-RPC 2.0).
 
 Runs on the LAN host (e.g. http://172.17.0.1:8932/mcp) so SSDP multicast discovery
-finds local UPnP/DLNA MediaServers (such as Synology HPKNAS723, MiniDLNA, Plex, Jellyfin)
+finds local UPnP/DLNA MediaServers (such as Synology NAS, MiniDLNA, Plex, Jellyfin)
 and exposes voice-friendly browse/search tools to CustomVoCat's Realtime server.
 
 Zero external dependencies — pure Python 3 stdlib!
@@ -812,7 +812,7 @@ TOOLS = [
     {
         "name": "upnp_list_servers",
         "description": (
-            "Discover local LAN UPnP/DLNA MediaServers (such as HPKNAS723 / Synology NAS) "
+            "Discover local LAN UPnP/DLNA MediaServers (such as Synology NAS / MiniDLNA / Jellyfin) "
             "and list their top-level music/audiobook folders. Use this to see what local media servers are available."
         ),
         "inputSchema": {
@@ -828,7 +828,7 @@ TOOLS = [
     {
         "name": "upnp_search_audio",
         "description": (
-            "Search local LAN UPnP/DLNA media servers (e.g. HPKNAS723) for local music, audiobooks (Hoerbuch), "
+            "Search local LAN UPnP/DLNA media servers (e.g. Synology NAS, MiniDLNA) for local music, audiobooks (Hoerbuch), "
             "and radio plays (Hoerspiel, e.g. Perry Rhodan, Star Wars, Fantasy, Comedy, Soundtracks). "
             "ALWAYS call this FIRST before web_search whenever the user asks to play or listen to an audiobook, "
             "Hoerspiel, album, artist, or song! Returns direct playable HTTP audio URLs ready for media_play_url."
@@ -842,7 +842,7 @@ TOOLS = [
                 },
                 "server_name": {
                     "type": "string",
-                    "description": "Optional UPnP server name filter (e.g. 'HPKNAS'). Omit to use the default discovered server.",
+                    "description": "Optional UPnP server name filter (e.g. 'DiskStation'). Omit to use the default discovered server.",
                 },
                 "limit": {
                     "type": "integer",
@@ -925,6 +925,34 @@ TOOLS = [
                 "limit": {
                     "type": "integer",
                     "description": "Max images to return (default 4).",
+                },
+            },
+            "required": ["query"],
+        },
+    },
+    {
+        "name": "yt_search_audio",
+        "description": (
+            "Search YouTube, SoundCloud, or inspect a direct YouTube/SoundCloud/ARD Audiothek/Bandcamp URL via yt-dlp "
+            "and return audio tracks playable directly on VoCat via media_play_url(url, title). "
+            "Use this whenever a song/music/podcast is NOT found on local UPnP/NAS servers OR when the user explicitly asks for YouTube/SoundCloud/online music! "
+            "Pass the returned url straight to media_play_url(url, title) — the server automatically streams it as MP3 to VoCat."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "query": {
+                    "type": "string",
+                    "description": "Song/artist search query (e.g. 'Melanie C First Day of My Life', 'Lofi Beats') or a direct YouTube/SoundCloud/ARD Audiothek URL.",
+                },
+                "source": {
+                    "type": "string",
+                    "enum": ["youtube", "soundcloud"],
+                    "description": "Search platform (default 'youtube'). Ignored when query is a direct URL.",
+                },
+                "limit": {
+                    "type": "integer",
+                    "description": "Max tracks to return (default 5, max 10).",
                 },
             },
             "required": ["query"],
@@ -1179,6 +1207,14 @@ def dispatch_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
         return search_images(
             query=str(args.get("query") or ""),
             limit=int(args.get("limit") or 4),
+        )
+
+    if name == "yt_search_audio":
+        from yt_audio import search_yt_audio
+        return search_yt_audio(
+            query=str(args.get("query") or ""),
+            source=str(args.get("source") or "youtube"),
+            limit=int(args.get("limit") or 5),
         )
 
     return {"ok": False, "error": f"Unknown tool: {name}"}

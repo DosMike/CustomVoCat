@@ -7,7 +7,7 @@ VERSION="${VERSION:-$(date +%Y%m%d)}"
 OUT_ROOT="${REPO_ROOT}/dist"
 BUNDLE_NAME="customvocat-server-${VERSION}"
 BUNDLE_DIR="${OUT_ROOT}/${BUNDLE_NAME}"
-SEARMCP_SRC="${SEARMCP_SRC:-/home/mike/Projects/Vibes/SearMCP}"
+SEARMCP_SRC="${SEARMCP_SRC:-${REPO_ROOT}/../SearMCP}"
 BUNDLE_INCLUDE_WHISPER="${BUNDLE_INCLUDE_WHISPER:-0}"
 
 echo "=== Building CustomVoCat Offline Release Bundle (${BUNDLE_NAME}) ==="
