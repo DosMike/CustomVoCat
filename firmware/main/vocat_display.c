@@ -1297,9 +1297,7 @@ static void render_companion_face(uint16_t *fb, uint32_t now_ms, float gaze_x, f
     bool pure_idle = (s_mood == VOCAT_UI_IDLE && !rt_active && !media_open);
 
     /* Compute idle sleep progression (30s drowsy -> 45s sleeping -> 60s clock @ 50% or off) */
-    vocat_config_t cfg;
-    vocat_config_get(&cfg);
-    uint8_t sleep_mode = cfg.idle_sleep_mode; /* 0=clock, 1=off, 2=never */
+    uint8_t sleep_mode = vocat_config_get_idle_sleep_mode(); /* 0=clock, 1=off, 2=never */
     float drowsy_t = 0.0f;   /* 0..1 during 30..45s */
     bool  falling_asleep = false;
 

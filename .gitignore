@@ -24,6 +24,9 @@ __pycache__/
 *.pyc
 .venv/
 .venv-docs/
+.venv-ww/
+wakeword_trainer/data/
+wakeword_trainer/voices/
 user-docs/site/
 .DS_Store
 .vscode/

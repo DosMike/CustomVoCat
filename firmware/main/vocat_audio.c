@@ -5,6 +5,7 @@
 #include "vocat_hal.h"
 #include "vocat_net.h"
 #include "vocat_realtime.h"
+#include "vocat_wakeword.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -17,9 +18,6 @@
 #include "esp_http_client.h"
 #include "esp_log.h"
 #include "esp_vad.h"
-#include "model_path.h"
-#include "esp_wn_iface.h"
-#include "esp_wn_models.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
@@ -522,33 +520,13 @@ static float compute_ac_rms(const int16_t *pcm, size_t n)
 static void mic_wakeword_task(void *arg)
 {
     (void)arg;
-    const esp_wn_iface_t *wakenet = NULL;
-    model_iface_data_t *wn_data = NULL;
-    int wn_chunk = 512;
-
-    /* Load WakeNet9 model from "model" partition (e.g. wn9_hiesp "Hi, ESP") */
-    srmodel_list_t *models = esp_srmodel_init("model");
-    if (models && models->num > 0) {
-        char *mname = esp_srmodel_filter(models, ESP_WN_PREFIX, NULL);
-        if (mname) {
-            wakenet = esp_wn_handle_from_name(mname);
-            if (wakenet) {
-                wn_data = wakenet->create(mname, DET_MODE_95);
-                if (wn_data) {
-                    wn_chunk = wakenet->get_samp_chunksize(wn_data);
-                    ESP_LOGI(TAG, "ESP-SR WakeWord loaded: '%s' (chunk=%d samples @ 16kHz)",
-                             mname, wn_chunk);
-                }
-            }
-        }
-    }
-    if (!wn_data) {
-        ESP_LOGW(TAG, "WakeNet model not loaded (use Touch Pad 1 to trigger voice)");
-    }
-
+    const int wn_chunk = 512; /* 32 ms @ 16 kHz */
     bool in_qemu = vocat_net_is_qemu();
-    if (in_qemu && wn_data) {
-        ESP_LOGI(TAG, "QEMU detected: WakeNet9 model verified; skipping TIE728 SIMD detect() in QEMU (use Touch Pad 1)");
+
+    /* Initialize our custom locally trained "Hey, VoCat!" Int8 DS-CNN WakeWord engine */
+    bool ww_ready = vocat_wakeword_init();
+    if (!ww_ready) {
+        ESP_LOGW(TAG, "Custom WakeWord init failed (use Head Touch Sensor to trigger voice)");
     }
 
     /* Initialize ESP-SR Acoustic Echo Canceller (AEC) on real ESP32-S3 hardware for full-duplex barge-in */
@@ -720,17 +698,15 @@ static void mic_wakeword_task(void *arg)
         barge_misses = 0;
         preroll_cnt = 0;
 
-        /* Run WakeWord detection when idle (paused whenever global mic-mute is active!) */
-        if (!in_qemu && !s_realtime_active && !vocat_realtime_is_mic_muted() &&
-            wn_data && wakenet && got == (size_t)wn_chunk) {
-            vocat_config_t cfg;
-            vocat_config_get(&cfg);
-            if (cfg.wakeword_enabled) {
-                wakenet_state_t st = wakenet->detect(wn_data, pcm);
+        /* Run custom "Hey, VoCat!" WakeWord detection when idle (works on real ESP32-S3 AND QEMU!) */
+        if (ww_ready && !s_realtime_active && !vocat_realtime_is_mic_muted() && got > 0) {
+            if (vocat_config_is_wakeword_enabled()) {
+                bool ww_hit = false;
+                float prob = vocat_wakeword_feed(pcm, got, &ww_hit);
                 uint32_t now = vocat_hal_millis();
-                if (st == WAKENET_DETECTED && (now - last_wake_ms) > 2500) {
+                if (ww_hit && (now - last_wake_ms) > 2500U) {
                     last_wake_ms = now;
-                    ESP_LOGI(TAG, ">>> WAKEWORD DETECTED! <<<");
+                    ESP_LOGI(TAG, ">>> WAKEWORD 'Hey, VoCat!' DETECTED (p=%.3f)! <<<", prob);
                     /* Duck (auto-pause) media instead of stopping it */
                     vocat_media_voice_duck(true);
                     vocat_audio_play_chime(0);
@@ -802,9 +778,29 @@ esp_err_t vocat_media_play(void)
     s_stop_requested = false;
     s_track_jump_req = false;
     s_voice_ducked = false;
-    /* minimp3 allocates ~15.4 KB mp3dec_scratch_t on stack -> needs >=28 KB task stack;
-     * priority 3 keeps it below Realtime WS (5) and UI (4) so network tasks never starve. */
-    xTaskCreatePinnedToCore(media_player_task, "vocat_media", 28672, NULL, 3, &s_player_task, 1);
+    bool is_http = (strncmp(s_media.uri, "http://", 7) == 0 ||
+                    strncmp(s_media.uri, "https://", 8) == 0);
+    BaseType_t ok;
+    /* minimp3 allocates ~15.4 KB mp3dec_scratch_t on stack -> 32 KB stack in PSRAM for HTTP streams
+     * so media playback NEVER fails when internal SRAM is tight during an active voice session! */
+    if (is_http) {
+        ok = xTaskCreatePinnedToCoreWithCaps(media_player_task, "vocat_media", 32768, NULL, 3,
+                                             &s_player_task, 1, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    } else {
+        ok = xTaskCreatePinnedToCore(media_player_task, "vocat_media", 28672, NULL, 3,
+                                     &s_player_task, 1);
+    }
+    if (ok != pdPASS) {
+        s_player_task = NULL;
+        s_media.state = VOCAT_MEDIA_STOPPED;
+        char emsg[128];
+        snprintf(emsg, sizeof(emsg), "Media-Task konnte nicht gestartet werden (RAM: %u B frei)",
+                 (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL));
+        ESP_LOGE(TAG, "%s", emsg);
+        vocat_diag_report_error("MEDIA", "MEDIA_OOM", "SPEICHER KNAPP", emsg, true, 6000);
+        xSemaphoreGive(s_audio_mux);
+        return ESP_ERR_NO_MEM;
+    }
     xSemaphoreGive(s_audio_mux);
     return ESP_OK;
 }
@@ -1017,6 +1013,7 @@ void vocat_audio_set_realtime_active(bool active)
         s_ai_speaking = false;
         s_echo_tail_until_ms = 0;
         s_aec_ref_tail = s_aec_ref_head;
+        vocat_wakeword_reset();
     }
 }
 

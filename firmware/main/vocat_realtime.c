@@ -1464,7 +1464,15 @@ esp_err_t vocat_realtime_start_session_with_prompt(const char *wakeup_prompt)
     s_barge_in_suppress_until_ms = 0;
     s_last_activity_ms = vocat_hal_millis();
     s_active = true;
-    xTaskCreatePinnedToCore(realtime_task, "vocat_rt", 12288, NULL, 5, &s_rt_task, 1);
+    if (xTaskCreatePinnedToCore(realtime_task, "vocat_rt", 12288, NULL, 5, &s_rt_task, 1) != pdPASS) {
+        s_active = false;
+        s_rt_task = NULL;
+        vocat_media_voice_duck(false);
+        vocat_diag_report_error("REALTIME", "RT_OOM", "SPEICHER KNAPP",
+                                "Voice-Session Task konnte nicht gestartet werden (zu wenig interner RAM).",
+                                true, 6000);
+        return ESP_ERR_NO_MEM;
+    }
     return ESP_OK;
 }
 
@@ -1515,7 +1523,8 @@ esp_err_t vocat_realtime_init(void)
         ESP_LOGE(TAG, "Failed to allocate PSRAM realtime buffers");
         return ESP_ERR_NO_MEM;
     }
-    xTaskCreatePinnedToCore(rt_spk_task, "vocat_rt_spk", 4096, NULL, 4, NULL, 1);
+    xTaskCreatePinnedToCoreWithCaps(rt_spk_task, "vocat_rt_spk", 4096, NULL, 4, NULL, 1,
+                                    MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
     ESP_LOGI(TAG, "Realtime client ready (supports wss:// & ws://, 512 KB PSRAM TTS buffer)");
     return ESP_OK;
 }

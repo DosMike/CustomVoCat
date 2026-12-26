@@ -18,7 +18,7 @@ typedef struct {
     char     openai_api_key[256];
     char     openai_model[64];
     char     openai_voice[32];
-    char     system_prompt[512];
+    char     system_prompt[1024];
 
     /* WakeWord & Auth */
     bool     wakeword_enabled;
@@ -38,6 +38,8 @@ typedef struct {
 esp_err_t vocat_config_init(void);
 void      vocat_config_get(vocat_config_t *out);
 esp_err_t vocat_config_save(const vocat_config_t *cfg);
+bool      vocat_config_is_wakeword_enabled(void);
+uint8_t   vocat_config_get_idle_sleep_mode(void);
 
 /* Returns persistent UUID string for UPnP UDN (derived from chip MAC) */
 const char *vocat_config_get_uuid(void);

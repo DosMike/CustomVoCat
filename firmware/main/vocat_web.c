@@ -165,9 +165,9 @@ static const char INDEX_HTML[] =
 "<div style='flex:1'><label>Voice</label><select id='openai_voice'>"
 "<option>alloy</option><option>ash</option><option>ballad</option><option>coral</option>"
 "<option>echo</option><option>sage</option><option>shimmer</option><option>verse</option></select></div></div>"
-"<label>System Prompt</label><textarea id='system_prompt'></textarea>"
+"<label>System Prompt (<span id='promptLen'>0</span>/1023)</label><textarea id='system_prompt' maxlength='1023' rows='5' oninput='promptLen.textContent=this.value.length'></textarea>"
 "<label style='display:flex;align-items:center;gap:8px;margin-top:10px'>"
-"<input id='wakeword_enabled' type='checkbox' style='width:auto'> WakeWord aktiv (\"Hi, ESP\")</label>"
+"<input id='wakeword_enabled' type='checkbox' style='width:auto'> WakeWord aktiv (\"Hey, VoCat!\")</label>"
 "</div>"
 "<div class='card'><h2>Hardware &amp; Schnelltest</h2>"
 "<label>Lautst&auml;rke: <span id='volVal'>75</span>%</label>"
@@ -283,6 +283,7 @@ static const char INDEX_HTML[] =
 "const c=await (await fetch('/api/config')).json();"
 "savedWifiSsid=c.wifi_ssid||'';"
 "for(const k of ['device_name','wifi_ssid','realtime_url','openai_model','openai_voice','system_prompt','timezone_name','timezone_posix','alarm_audio_uri']){document.getElementById(k).value=c[k]||''}"
+"promptLen.textContent=system_prompt.value.length;"
 "document.getElementById('wakeword_enabled').checked=!!c.wakeword_enabled;"
 "document.getElementById('volume').value=c.volume;document.getElementById('volVal').textContent=c.volume;"
 "document.getElementById('brightness').value=c.brightness;document.getElementById('briVal').textContent=c.brightness;"
@@ -1231,7 +1232,7 @@ esp_err_t vocat_web_start(void)
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
     config.server_port = 80;
     config.max_uri_handlers = 24;
-    config.stack_size = 24576;
+    config.stack_size = 10240;
     config.recv_wait_timeout = 15;
     config.send_wait_timeout = 15;
     config.lru_purge_enable = true;

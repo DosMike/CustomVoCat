@@ -10,6 +10,7 @@
 #include <string.h>
 
 #include "esp_log.h"
+#include "esp_heap_caps.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "lwip/inet.h"
@@ -552,6 +553,7 @@ static void ssdp_task(void *arg)
 
 esp_err_t vocat_upnp_start_ssdp(void)
 {
-    xTaskCreatePinnedToCore(ssdp_task, "vocat_ssdp", 6144, NULL, 3, NULL, 0);
+    xTaskCreatePinnedToCoreWithCaps(ssdp_task, "vocat_ssdp", 4096, NULL, 3, NULL, 0,
+                                    MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
     return ESP_OK;
 }

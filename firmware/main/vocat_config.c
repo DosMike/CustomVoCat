@@ -150,3 +150,13 @@ const char *vocat_config_get_uuid(void)
 {
     return s_uuid;
 }
+
+bool vocat_config_is_wakeword_enabled(void)
+{
+    return s_cfg.wakeword_enabled;
+}
+
+uint8_t vocat_config_get_idle_sleep_mode(void)
+{
+    return s_cfg.idle_sleep_mode;
+}

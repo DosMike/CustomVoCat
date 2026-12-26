@@ -43,7 +43,7 @@ static void mount_storage_spiffs(void)
 
 static void on_wakeword_detected(void)
 {
-    ESP_LOGI(TAG, "WakeWord 'Hi, ESP' triggered -> starting OpenAI Realtime session");
+    ESP_LOGI(TAG, "WakeWord 'Hey, VoCat!' triggered -> starting Realtime session");
     vocat_realtime_start_session();
 }
 

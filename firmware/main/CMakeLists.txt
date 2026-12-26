@@ -8,6 +8,7 @@ idf_component_register(
         "vocat_display.c"
         "vocat_qr.c"
         "vocat_audio.c"
+        "vocat_wakeword.c"
         "vocat_battery.c"
         "vocat_time.c"
         "vocat_realtime.c"
