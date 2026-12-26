@@ -27,7 +27,7 @@ CustomVoCat verwandelt die ESP-VoCat v1.2 Hardware in einen vielseitigen, voll k
 
 | Bereich | Funktionen |
 | :--- | :--- |
-| **Sprachassistent** | Lokales WakeWord (**„Hi, ESP“** via ESP-SR WakeNet9), Full-Duplex **Dazwischenreden (Barge-In)** mit ESP-SR Echo-Cancellation (AEC), aktives Beenden durch das LLM (`end_session`), 30 s Inaktivitäts-Timeout |
+| **Sprachassistent** | Eigenes lokales WakeWord (**„Hey, VoCat!“**, selbst trainiertes Int8-DS-CNN-Modell), Full-Duplex **Dazwischenreden (Barge-In)** mit ESP-SR Echo-Cancellation (AEC), aktives Beenden durch das LLM (`end_session`), 30 s Inaktivitäts-Timeout, bis zu **1023 Zeichen Systemprompt** |
 | **Medien & Radio** | MP3- & WAV-Streaming von lokalen **UPnP/DLNA-Servern** (z. B. Synology NAS), **Internetradio** (`radio_search`), Sprach-Shortcuts (*„Pause“*, *„Nächster“*, *„Stopp“*), Touch-Steuerleiste, UPnP MediaRenderer |
 | **Bilder & Display** | Rundes 360×360 Touch-Display mit animiertem Gesicht, Bildersuche per Sprache (*„Zeig mir ein Bild von…“*), Ruhemodus mit Einschlaf-Animation & gedimmter Uhr, Wisch-Menü (`EINSTELLUNGEN`, `TIMER`, `AKKU`, `NEUSTART`) |
 | **Timer & Wecker** | Bis zu 3 gleichzeitige Timer / wiederkehrende Wecker (`daily`, `weekdays`), persistente Speicherung im NVS, ansteigender Piep-Alarm oder eigener UPnP-/Radio-Weckton, proaktiver KI-Wakeup |

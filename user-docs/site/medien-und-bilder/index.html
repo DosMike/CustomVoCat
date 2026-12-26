@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="de" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="CustomVoCat" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>Medien, UPnP, Radio & Bilder - CustomVoCat Benutzerhandbuch</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../assets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Medien, UPnP, Radio \u0026 Bilder";
+        var mkdocs_page_input_path = "medien-und-bilder.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href=".." class="icon icon-home"> CustomVoCat Benutzerhandbuch
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="..">Übersicht</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="..#was-kann-customvocat">Was kann CustomVoCat?</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="..#hardware-kurzuberblick-esp-vocat-v12">Hardware-Kurzüberblick (ESP-VoCat v1.2)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="..#schnellnavigation">Schnellnavigation</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../erste-schritte/">Erste Schritte & Einrichtung</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="../erste-schritte/#1-firmware-bauen-auf-esp-vocat-flashen">1. Firmware bauen &amp; auf ESP-VoCat flashen</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../erste-schritte/#firmware-bauen-via-docker-kein-lokales-esp-idf-notig">Firmware bauen (via Docker, kein lokales ESP-IDF nötig)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../erste-schritte/#firmware-per-usb-c-flashen-nvs-wlan-daten-bleiben-erhalten">Firmware per USB-C flashen (NVS &amp; WLAN-Daten bleiben erhalten)</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../erste-schritte/#2-ersteinrichtung-im-wlan-vocat-setup">2. Ersteinrichtung im WLAN (VoCat-Setup)</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../erste-schritte/#schritt-fur-schritt-am-smartphone-oder-laptop">Schritt-für-Schritt am Smartphone oder Laptop</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../erste-schritte/#3-ki-backend-systemprompt-zeitzone-einstellen">3. KI-Backend, Systemprompt &amp; Zeitzone einstellen</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../erste-schritte/#4-erster-test">4. Erster Test</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../bedienung/">Bedienung am Gerät</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="../bedienung/#1-hauptbildschirm-zustande">1. Hauptbildschirm &amp; Zustände</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../bedienung/#mikrofon-stumm-taste-unterer-displayrand">Mikrofon-Stumm-Taste (unterer Displayrand)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../bedienung/#automatischer-ruhemodus-aufwecken">Automatischer Ruhemodus &amp; Aufwecken</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../bedienung/#2-wisch-menu-von-oben-nach-unten">2. Wisch-Menü (von oben nach unten)</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../bedienung/#top-level-eintrage">Top-Level-Einträge</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../bedienung/#3-kopf-touchsensor-gehause-tasten">3. Kopf-Touchsensor (Gehäuse-Tasten)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../bedienung/#4-status-led-tone">4. Status-LED &amp; Töne</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../sprachassistent/">Sprachassistent & Barge-In</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="../sprachassistent/#1-sprachsession-starten">1. Sprachsession starten</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../sprachassistent/#2-dazwischenreden-full-duplex-barge-in">2. Dazwischenreden (Full-Duplex Barge-In)</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../sprachassistent/#wie-verhindert-vocat-dass-er-sich-selbst-hort">Wie verhindert VoCat, dass er sich selbst hört?</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../sprachassistent/#3-wann-endet-eine-sprachsession">3. Wann endet eine Sprachsession?</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../sprachassistent/#4-eingebaute-fahigkeiten-beispiel-befehle">4. Eingebaute Fähigkeiten &amp; Beispiel-Befehle</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">Medien, UPnP, Radio & Bilder</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#1-lokale-musik-horspiele-upnp-dlna-mediaserver">1. Lokale Musik &amp; Hörspiele (UPnP / DLNA MediaServer)</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#was-der-upnp-index-kann">Was der UPnP-Index kann</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#2-internetradio">2. Internetradio</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#3-wiedergabe-steuern">3. Wiedergabe steuern</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#4-vocat-als-upnpdlna-mediarenderer-nutzen">4. VoCat als UPnP/DLNA MediaRenderer nutzen</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#5-bilder-anzeigen">5. Bilder anzeigen</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#per-sprache-zeig-mir-ein-bild-von">Per Sprache („Zeig mir ein Bild von…“)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#uber-die-web-ui-oder-per-mcp">Über die Web-UI oder per MCP</a>
+    </li>
+        </ul>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../timer-wecker-akku/">Timer, Wecker & Akku</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="../timer-wecker-akku/#1-uhrzeit-zeitzone">1. Uhrzeit &amp; Zeitzone</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../timer-wecker-akku/#2-timer-wiederkehrende-wecker">2. Timer &amp; wiederkehrende Wecker</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../timer-wecker-akku/#unterstutzte-timer-arten">Unterstützte Timer-Arten</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../timer-wecker-akku/#aktionen-bei-ablauf">Aktionen bei Ablauf</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../timer-wecker-akku/#weckton-eigener-alarm-stream">Weckton &amp; eigener Alarm-Stream</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../timer-wecker-akku/#timer-direkt-am-gerat-ansehen-loschen">Timer direkt am Gerät ansehen &amp; löschen</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../timer-wecker-akku/#3-akku-anzeige-niedrigstand-warnung">3. Akku-Anzeige &amp; Niedrigstand-Warnung</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../timer-wecker-akku/#bedeutung-der-4-diagonalen-ladeeinheiten-farben">Bedeutung der 4 diagonalen Ladeeinheiten &amp; Farben</a>
+    </li>
+        </ul>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../web-ui-und-server/">Web-UI, KI-Server & Deployment</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="../web-ui-und-server/#1-eingebaute-web-ui-httpip">1. Eingebaute Web-UI (http://&lt;IP&gt;/)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../web-ui-und-server/#2-die-drei-ki-betriebsmodi-im-vergleich">2. Die drei KI-Betriebsmodi im Vergleich</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../web-ui-und-server/#3-lokalen-server-starten-entwicklungs-setup">3. Lokalen Server starten (Entwicklungs-Setup)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../web-ui-und-server/#4-portables-offline-docker-release-bundle-synology-nas-mini-pc-linux-server">4. Portables Offline-Docker-Release-Bundle (Synology NAS, Mini-PC, Linux-Server)</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../web-ui-und-server/#hardware-empfehlung-nach-betriebsmodus">Hardware-Empfehlung nach Betriebsmodus</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../web-ui-und-server/#bundle-erstellen">Bundle erstellen</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../web-ui-und-server/#auf-einer-synology-nas-z-b-ds723-oder-linux-server-einrichten">Auf einer Synology NAS (z. B. DS723+) oder Linux-Server einrichten</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../web-ui-und-server/#wichtigste-env-einstellungen">Wichtigste .env-Einstellungen</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../web-ui-und-server/#5-erweiterbarkeit-uber-mcp">5. Erweiterbarkeit über MCP</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../web-ui-und-server/#externe-mcp-server-fur-vocat-anbinden">Externe MCP-Server für VoCat anbinden</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../web-ui-und-server/#vocat-selbst-als-mcp-gerat-steuern">VoCat selbst als MCP-Gerät steuern</a>
+    </li>
+        </ul>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../fehlerbehebung/">Diagnose, Fehlerbehebung & Emulator</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="../fehlerbehebung/#1-fehler-am-display-in-der-web-ui-prufen">1. Fehler am Display &amp; in der Web-UI prüfen</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../fehlerbehebung/#2-haufige-fehlercodes-losungen">2. Häufige Fehlercodes &amp; Lösungen</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../fehlerbehebung/#3-gerat-neu-starten-oder-wlan-zurucksetzen">3. Gerät neu starten oder WLAN zurücksetzen</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../fehlerbehebung/#4-testen-im-qemu-hardware-emulator-ohne-echte-hardware">4. Testen im QEMU-Hardware-Emulator (ohne echte Hardware)</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">CustomVoCat Benutzerhandbuch</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">Medien, UPnP, Radio & Bilder</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../sprachassistent/" class="btn btn-neutral float-left" title="Sprachassistent & Barge-In"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+        <a href="../timer-wecker-akku/" class="btn btn-neutral float-right" title="Timer, Wecker & Akku">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="medien-upnp-radio-bilder">Medien, UPnP, Radio &amp; Bilder<a class="headerlink" href="#medien-upnp-radio-bilder" title="Permanent link">&para;</a></h1>
+<p>CustomVoCat kann MP3- und WAV-Streams direkt über HTTP/HTTPS abspielen, lokale UPnP/DLNA-Bibliotheken durchsuchen, Internetradio streamen und Bilder auf dem runden 360×360 Display darstellen.</p>
+<div class="vocat-gallery">
+<figure>
+<p><img alt="Radio- und Mediensteuerung" src="../assets/ui_new_3_radio_playing.png" /></p>
+<figcaption>Medien-UI während laufender Wiedergabe (Titel, Zurück, Play/Pause, Weiter, Stopp)</figcaption>
+</figure>
+<figure>
+<p><img alt="Bildanzeige auf dem runden Display" src="../assets/ui_christmas_tree.png" /></p>
+<figcaption>Bildersuche per Sprache: automatisch auf 360×360 zugeschnitten &amp; angezeigt</figcaption>
+</figure>
+</div>
+<hr />
+<h2 id="1-lokale-musik-horspiele-upnp-dlna-mediaserver">1. Lokale Musik &amp; Hörspiele (UPnP / DLNA MediaServer)<a class="headerlink" href="#1-lokale-musik-horspiele-upnp-dlna-mediaserver" title="Permanent link">&para;</a></h2>
+<p>Über den mitgelieferten <strong>UPnP-MCP-Server</strong> (<code>upnp_media</code>, standardmäßig Port <code>8932</code> im Host-Netzwerk) findet CustomVoCat automatisch alle UPnP/DLNA-Server im Heimnetz (z. B. Synology MediaServer, MiniDLNA, Plex DLNA, Jellyfin DLNA).</p>
+<h3 id="was-der-upnp-index-kann">Was der UPnP-Index kann<a class="headerlink" href="#was-der-upnp-index-kann" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Schnellindex (ca. 1–2 Sekunden):</strong> Erfasst automatisch Ordner bis Tiefe 3, alle Alben, Interpreten und Wiedergabelisten.</li>
+<li><strong>Vollindex im Hintergrund:</strong> Indiziert große Bibliotheken (auch mit &gt; 50.000 Titeln) vollständig im Hintergrund, sodass auch einzelne Tracks nach Titel gefunden werden.</li>
+<li><strong>Automatische Album-/Hörspiel-Playlist:</strong> Wenn du einen Track aus einem Hörspiel oder Album startest, lädt der Server automatisch die Geschwister-Tracks desselben Ordners/Albums als Playlist (bis 64 Titel) – VoCat spielt dann Kapitel für Kapitel nahtlos weiter und du kannst mit <strong>Weiter / Zurück</strong> blättern.</li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Unterstützte Audioformate</p>
+<p>Der ESP32-S3 dekodiert nativ <strong>MP3</strong> (inkl. Überspringen großer ID3v2-Cover-Tags) und <strong>WAV (PCM)</strong> mit automatischem Resampling auf 16 kHz. Ältere Formate wie <code>.wma</code> oder <code>.flac</code> werden aktuell nicht direkt auf dem ESP dekodiert.</p>
+</div>
+<hr />
+<h2 id="2-internetradio">2. Internetradio<a class="headerlink" href="#2-internetradio" title="Permanent link">&para;</a></h2>
+<p>Du kannst jeden freien MP3-/WAV-Radiostream direkt per Sprache suchen und starten:</p>
+<ul>
+<li><em>„Mach bitte Deutschlandfunk an.“</em></li>
+<li><em>„Spiel mir einen entspannten Jazz-Sender.“</em></li>
+<li><em>„Starte SWR3.“</em></li>
+</ul>
+<p>Der Server sucht über <strong>Radio Browser</strong> (<code>radio_search</code>) nach funktionierenden MP3-Streams, und die Firmware folgt automatisch gängigen HTTP-Weiterleitungen (<code>301</code>, <code>302</code>, <code>307</code>, <code>308</code>), wie sie bei öffentlich-rechtlichen und privaten Sendern üblich sind.</p>
+<hr />
+<h2 id="3-wiedergabe-steuern">3. Wiedergabe steuern<a class="headerlink" href="#3-wiedergabe-steuern" title="Permanent link">&para;</a></h2>
+<p>Solange ein Medium läuft und keine Sprachsession aktiv ist, zeigt das Display die <strong>Medien-Steuerleiste</strong> direkt unter dem Gesicht:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Button / Geste</th>
+<th style="text-align: left;">Wirkung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong><code>|&lt;</code></strong> (links)</td>
+<td style="text-align: left;">Vorheriger Titel (oder Titelanfang, wenn &gt; 4 s gespielt)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>||</code> / <code>&gt;</code></strong> (Mitte)</td>
+<td style="text-align: left;">Pause / Weiter</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>&gt;|</code></strong> (rechts)</td>
+<td style="text-align: left;">Nächster Titel in der Playlist</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>[]</code></strong> (rot)</td>
+<td style="text-align: left;">Wiedergabe komplett stoppen</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Kopf-Sensor gedrückt halten (<code>≥ 0,8 s</code>)</strong></td>
+<td style="text-align: left;">Wiedergabe sofort stoppen</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Kurze Sprachbefehle</strong></td>
+<td style="text-align: left;"><em>„Pause“</em>, <em>„Weiter“</em>, <em>„Nächster“</em>, <em>„Vorheriger“</em>, <em>„Lauter“</em>, <em>„Leiser“</em>, <em>„Stopp“</em></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="4-vocat-als-upnpdlna-mediarenderer-nutzen">4. VoCat als UPnP/DLNA MediaRenderer nutzen<a class="headerlink" href="#4-vocat-als-upnpdlna-mediarenderer-nutzen" title="Permanent link">&para;</a></h2>
+<p>CustomVoCat meldet sich zusätzlich selbst als <strong>UPnP AV / DLNA MediaRenderer</strong> im Heimnetz (SSDP Multicast + <code>/upnp/desc.xml</code>). Dadurch kannst du Musik auch direkt aus externen Apps (z. B. <strong>BubbleUPnP</strong>, <strong>Symfonium</strong>, <strong>VLC</strong> oder <strong>Home Assistant</strong>) an „CustomVoCat“ senden, pausieren und die Lautstärke regeln.</p>
+<hr />
+<h2 id="5-bilder-anzeigen">5. Bilder anzeigen<a class="headerlink" href="#5-bilder-anzeigen" title="Permanent link">&para;</a></h2>
+<h3 id="per-sprache-zeig-mir-ein-bild-von">Per Sprache (<em>„Zeig mir ein Bild von…“</em>)<a class="headerlink" href="#per-sprache-zeig-mir-ein-bild-von" title="Permanent link">&para;</a></h3>
+<ol>
+<li>Sag z. B.: <em>„Zeig mir ein Bild von einem Weihnachtsbaum“</em> oder <em>„Wie sieht ein Roter Panda aus?“</em>.</li>
+<li>Der Server sucht passende Bilder über <code>image_search</code> (Wikipedia / Wikimedia Commons), skaliert und schneidet das Bild serverseitig über <code>/image-proxy</code> sauber als <strong>360×360 JPEG</strong> zu (25–50 KB) und sendet es an VoCat.</li>
+<li>Das Bild wird für <strong>30 Sekunden</strong> vollflächig im runden Display angezeigt. Durch kurzes <strong>Antippen des Displays</strong> oder des <strong>Kopf-Sensors</strong> blendest du es jederzeit wieder aus.</li>
+</ol>
+<h3 id="uber-die-web-ui-oder-per-mcp">Über die Web-UI oder per MCP<a class="headerlink" href="#uber-die-web-ui-oder-per-mcp" title="Permanent link">&para;</a></h3>
+<ul>
+<li>In der Web-UI (<code>http://&lt;IP&gt;/</code>) kannst du im Bereich <strong>Bild anzeigen</strong> eine beliebige Bild-URL (JPEG/PNG/BMP) oder eine Bilddatei direkt an VoCat senden.</li>
+<li>Über den MCP-Endpunkt (<code>http://&lt;IP&gt;/mcp</code>) steht dasselbe Werkzeug (<code>display_show_image</code> / <code>display_clear</code>) auch anderen KI-Agenten oder Skripten zur Verfügung.</li>
+</ul>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../sprachassistent/" class="btn btn-neutral float-left" title="Sprachassistent & Barge-In"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../timer-wecker-akku/" class="btn btn-neutral float-right" title="Timer, Wecker & Akku">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+    
+      <span><a href="../sprachassistent/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../timer-wecker-akku/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+      <script src="../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

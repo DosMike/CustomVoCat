@@ -74,22 +74,23 @@ Wenn noch kein WLAN konfiguriert ist (oder die gespeicherte Verbindung nicht err
 
 ---
 
-## 3. KI-Backend & Zeitzone einstellen
+## 3. KI-Backend, Systemprompt & Zeitzone einstellen
 
-Öffne in deinem Heimnetz die Web-UI (`http://<IP>/`) und stelle zwei Dinge ein:
+Öffne in deinem Heimnetz die Web-UI (`http://<IP>/`) und stelle folgende Punkte ein:
 
 1. **Zeitzone:** Klicke auf **„Browser-Zeitzone übernehmen“** (z. B. `Europe/Berlin`) und speichere. Die Uhrzeit synchronisiert sich automatisch per SNTP.
 2. **KI-Verbindung (Realtime Endpoint):**
    - **OpenAI direkt:** URL leer lassen (oder `wss://api.openai.com/v1/realtime`), Modell `gpt-realtime-1.5` und deinen OpenAI API-Key eintragen.
-   - **OpenAI-Proxy (empfohlen für UPnP/Radio/Bilder + OpenAI-Stimme):** URL auf `ws://<SERVER-IP>:8765/v1/realtime/proxy` stellen, Modell `gpt-realtime-1.5`, OpenAI API-Key eintragen.
+   - **OpenAI-Proxy (empfohlen für UPnP/Radio/Bilder + OpenAI-Stimme – z. B. auf Synology NAS oder PC):** URL auf `ws://<SERVER-IP>:8765/v1/realtime/proxy` stellen, Modell `gpt-realtime-1.5`, OpenAI API-Key eintragen.
    - **Komplett lokal:** URL auf `ws://<SERVER-IP>:8765/v1/realtime` stellen (API-Key optional leer).
+3. **Systemprompt (optional):** Im Textfeld *System Prompt* hast du Platz für bis zu **1023 Zeichen** (mit Live-Zähler `0/1023`), um Persönlichkeit, Sprache und Antwortstil deines VoCat frei festzulegen.
 
-Mehr zu den Server-Modi findest du unter [Web-UI, KI-Server & Deployment](web-ui-und-server.md).
+Mehr zu den Server-Modi und zur Einrichtung auf einer Synology NAS findest du unter [Web-UI, KI-Server & Deployment](web-ui-und-server.md).
 
 ---
 
 ## 4. Erster Test
 
-- Sag **„Hi, ESP“** oder **tippe kurz oben auf den Kopf-Sensor** des Gehäuses.
+- Sag deutlich **„Hey, VoCat!“** oder **tippe kurz oben auf den Kopf-Sensor** des Gehäuses.
 - Das Display wechselt auf **Grün („Listening…“)** und die grüne LED leuchtet.
-- Frag zum Beispiel: *„Wie spät ist es?“* oder *„Wie voll ist dein Akku?“*.
+- Frag zum Beispiel: *„Wie spät ist es?“*, *„Wie voll ist dein Akku?“* oder *„Zeig mir ein Bild von einem Weihnachtsbaum“*.

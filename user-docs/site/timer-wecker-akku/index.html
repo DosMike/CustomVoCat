@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="de" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="CustomVoCat" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>Timer, Wecker & Akku - CustomVoCat Benutzerhandbuch</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../assets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Timer, Wecker \u0026 Akku";
+        var mkdocs_page_input_path = "timer-wecker-akku.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href=".." class="icon icon-home"> CustomVoCat Benutzerhandbuch
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="..">Übersicht</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="..#was-kann-customvocat">Was kann CustomVoCat?</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="..#hardware-kurzuberblick-esp-vocat-v12">Hardware-Kurzüberblick (ESP-VoCat v1.2)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="..#schnellnavigation">Schnellnavigation</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../erste-schritte/">Erste Schritte & Einrichtung</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="../erste-schritte/#1-firmware-bauen-auf-esp-vocat-flashen">1. Firmware bauen &amp; auf ESP-VoCat flashen</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../erste-schritte/#firmware-bauen-via-docker-kein-lokales-esp-idf-notig">Firmware bauen (via Docker, kein lokales ESP-IDF nötig)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../erste-schritte/#firmware-per-usb-c-flashen-nvs-wlan-daten-bleiben-erhalten">Firmware per USB-C flashen (NVS &amp; WLAN-Daten bleiben erhalten)</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../erste-schritte/#2-ersteinrichtung-im-wlan-vocat-setup">2. Ersteinrichtung im WLAN (VoCat-Setup)</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../erste-schritte/#schritt-fur-schritt-am-smartphone-oder-laptop">Schritt-für-Schritt am Smartphone oder Laptop</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../erste-schritte/#3-ki-backend-systemprompt-zeitzone-einstellen">3. KI-Backend, Systemprompt &amp; Zeitzone einstellen</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../erste-schritte/#4-erster-test">4. Erster Test</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../bedienung/">Bedienung am Gerät</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="../bedienung/#1-hauptbildschirm-zustande">1. Hauptbildschirm &amp; Zustände</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../bedienung/#mikrofon-stumm-taste-unterer-displayrand">Mikrofon-Stumm-Taste (unterer Displayrand)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../bedienung/#automatischer-ruhemodus-aufwecken">Automatischer Ruhemodus &amp; Aufwecken</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../bedienung/#2-wisch-menu-von-oben-nach-unten">2. Wisch-Menü (von oben nach unten)</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../bedienung/#top-level-eintrage">Top-Level-Einträge</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../bedienung/#3-kopf-touchsensor-gehause-tasten">3. Kopf-Touchsensor (Gehäuse-Tasten)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../bedienung/#4-status-led-tone">4. Status-LED &amp; Töne</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../sprachassistent/">Sprachassistent & Barge-In</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="../sprachassistent/#1-sprachsession-starten">1. Sprachsession starten</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../sprachassistent/#2-dazwischenreden-full-duplex-barge-in">2. Dazwischenreden (Full-Duplex Barge-In)</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../sprachassistent/#wie-verhindert-vocat-dass-er-sich-selbst-hort">Wie verhindert VoCat, dass er sich selbst hört?</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../sprachassistent/#3-wann-endet-eine-sprachsession">3. Wann endet eine Sprachsession?</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../sprachassistent/#4-eingebaute-fahigkeiten-beispiel-befehle">4. Eingebaute Fähigkeiten &amp; Beispiel-Befehle</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../medien-und-bilder/">Medien, UPnP, Radio & Bilder</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="../medien-und-bilder/#1-lokale-musik-horspiele-upnp-dlna-mediaserver">1. Lokale Musik &amp; Hörspiele (UPnP / DLNA MediaServer)</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../medien-und-bilder/#was-der-upnp-index-kann">Was der UPnP-Index kann</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../medien-und-bilder/#2-internetradio">2. Internetradio</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../medien-und-bilder/#3-wiedergabe-steuern">3. Wiedergabe steuern</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../medien-und-bilder/#4-vocat-als-upnpdlna-mediarenderer-nutzen">4. VoCat als UPnP/DLNA MediaRenderer nutzen</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../medien-und-bilder/#5-bilder-anzeigen">5. Bilder anzeigen</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../medien-und-bilder/#per-sprache-zeig-mir-ein-bild-von">Per Sprache („Zeig mir ein Bild von…“)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../medien-und-bilder/#uber-die-web-ui-oder-per-mcp">Über die Web-UI oder per MCP</a>
+    </li>
+        </ul>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">Timer, Wecker & Akku</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#1-uhrzeit-zeitzone">1. Uhrzeit &amp; Zeitzone</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#2-timer-wiederkehrende-wecker">2. Timer &amp; wiederkehrende Wecker</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#unterstutzte-timer-arten">Unterstützte Timer-Arten</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#aktionen-bei-ablauf">Aktionen bei Ablauf</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#weckton-eigener-alarm-stream">Weckton &amp; eigener Alarm-Stream</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#timer-direkt-am-gerat-ansehen-loschen">Timer direkt am Gerät ansehen &amp; löschen</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#3-akku-anzeige-niedrigstand-warnung">3. Akku-Anzeige &amp; Niedrigstand-Warnung</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#bedeutung-der-4-diagonalen-ladeeinheiten-farben">Bedeutung der 4 diagonalen Ladeeinheiten &amp; Farben</a>
+    </li>
+        </ul>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../web-ui-und-server/">Web-UI, KI-Server & Deployment</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="../web-ui-und-server/#1-eingebaute-web-ui-httpip">1. Eingebaute Web-UI (http://&lt;IP&gt;/)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../web-ui-und-server/#2-die-drei-ki-betriebsmodi-im-vergleich">2. Die drei KI-Betriebsmodi im Vergleich</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../web-ui-und-server/#3-lokalen-server-starten-entwicklungs-setup">3. Lokalen Server starten (Entwicklungs-Setup)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../web-ui-und-server/#4-portables-offline-docker-release-bundle-synology-nas-mini-pc-linux-server">4. Portables Offline-Docker-Release-Bundle (Synology NAS, Mini-PC, Linux-Server)</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../web-ui-und-server/#hardware-empfehlung-nach-betriebsmodus">Hardware-Empfehlung nach Betriebsmodus</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../web-ui-und-server/#bundle-erstellen">Bundle erstellen</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../web-ui-und-server/#auf-einer-synology-nas-z-b-ds723-oder-linux-server-einrichten">Auf einer Synology NAS (z. B. DS723+) oder Linux-Server einrichten</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../web-ui-und-server/#wichtigste-env-einstellungen">Wichtigste .env-Einstellungen</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../web-ui-und-server/#5-erweiterbarkeit-uber-mcp">5. Erweiterbarkeit über MCP</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../web-ui-und-server/#externe-mcp-server-fur-vocat-anbinden">Externe MCP-Server für VoCat anbinden</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../web-ui-und-server/#vocat-selbst-als-mcp-gerat-steuern">VoCat selbst als MCP-Gerät steuern</a>
+    </li>
+        </ul>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../fehlerbehebung/">Diagnose, Fehlerbehebung & Emulator</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="../fehlerbehebung/#1-fehler-am-display-in-der-web-ui-prufen">1. Fehler am Display &amp; in der Web-UI prüfen</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../fehlerbehebung/#2-haufige-fehlercodes-losungen">2. Häufige Fehlercodes &amp; Lösungen</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../fehlerbehebung/#3-gerat-neu-starten-oder-wlan-zurucksetzen">3. Gerät neu starten oder WLAN zurücksetzen</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../fehlerbehebung/#4-testen-im-qemu-hardware-emulator-ohne-echte-hardware">4. Testen im QEMU-Hardware-Emulator (ohne echte Hardware)</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">CustomVoCat Benutzerhandbuch</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">Timer, Wecker & Akku</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../medien-und-bilder/" class="btn btn-neutral float-left" title="Medien, UPnP, Radio & Bilder"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+        <a href="../web-ui-und-server/" class="btn btn-neutral float-right" title="Web-UI, KI-Server & Deployment">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="timer-wecker-akku">Timer, Wecker &amp; Akku<a class="headerlink" href="#timer-wecker-akku" title="Permanent link">&para;</a></h1>
+<p>CustomVoCat bringt eine eigenständige Uhr-/Wecker-Engine mit bis zu <strong>3 gleichzeitigen Timern/Weckern</strong> sowie eine Hardware-gestützte <strong>Akku-Überwachung</strong> (TI BQ27220) mit.</p>
+<hr />
+<h2 id="1-uhrzeit-zeitzone">1. Uhrzeit &amp; Zeitzone<a class="headerlink" href="#1-uhrzeit-zeitzone" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Sobald VoCat im Heimnetz ist, synchronisiert er die Uhrzeit automatisch per <strong>SNTP</strong> (<code>pool.ntp.org</code>).</li>
+<li>In der <strong>Web-UI</strong> unter <em>Zeitzone &amp; Timer</em> kannst du mit einem Klick auf <strong>„Browser-Zeitzone übernehmen“</strong> die passende POSIX-Zeitzone (inkl. automatischer Sommer-/Winterzeit, z. B. <code>Europe/Berlin</code>) setzen und dauerhaft speichern.</li>
+</ul>
+<hr />
+<h2 id="2-timer-wiederkehrende-wecker">2. Timer &amp; wiederkehrende Wecker<a class="headerlink" href="#2-timer-wiederkehrende-wecker" title="Permanent link">&para;</a></h2>
+<p>Es können bis zu <strong>3 Timer gleichzeitig</strong> aktiv sein – anlegbar <strong>per Sprache</strong>, in der <strong>Web-UI</strong> oder über <strong>MCP</strong>.</p>
+<h3 id="unterstutzte-timer-arten">Unterstützte Timer-Arten<a class="headerlink" href="#unterstutzte-timer-arten" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Typ</th>
+<th style="text-align: left;">Beispiel</th>
+<th style="text-align: left;">Verhalten nach Neustart</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Countdown (relativ)</strong></td>
+<td style="text-align: left;"><em>„Timer auf 5 Minuten für Pasta“</em></td>
+<td style="text-align: left;">Flüchtig (läuft im RAM bis zum Ablauf)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Einmalige Uhrzeit</strong></td>
+<td style="text-align: left;"><em>„Weck mich um 14:30“</em></td>
+<td style="text-align: left;"><strong>Persistent im NVS gespeichert</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Täglich (<code>daily</code>)</strong></td>
+<td style="text-align: left;"><em>„Wecker jeden Tag um 7 Uhr“</em></td>
+<td style="text-align: left;"><strong>Persistent im NVS gespeichert</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Werktags (<code>weekdays</code>)</strong></td>
+<td style="text-align: left;"><em>„Weck mich Mo–Fr um 06:45“</em></td>
+<td style="text-align: left;"><strong>Persistent im NVS gespeichert</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="aktionen-bei-ablauf">Aktionen bei Ablauf<a class="headerlink" href="#aktionen-bei-ablauf" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong><code>alarm</code> (Standard):</strong> Spielt den Weckton ab, Display blinkt rot (<code>ALARM: &lt;Name&gt;</code>).</li>
+<li><strong><code>wakeup</code>:</strong> Startet proaktiv eine Sprachsession mit einer hinterlegten Nachricht (z. B. <em>„Guten Morgen! Sag mir das Wetter und die Nachrichten.“</em>).</li>
+<li><strong><code>alarm_and_wakeup</code>:</strong> Kurzer Weckton (~4 s), danach automatischer Start der Sprachsession.</li>
+</ul>
+<h3 id="weckton-eigener-alarm-stream">Weckton &amp; eigener Alarm-Stream<a class="headerlink" href="#weckton-eigener-alarm-stream" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Standard-Alarmton:</strong> Klassischer ansteigender 4-fach-Piepton (<code>♪♪♪♪ 𝄽</code>), der über die ersten ~16 Sekunden sanft lauter wird und danach gut hörbar bleibt (bis zu 5 Minuten oder bis zum Abschalten).</li>
+<li><strong>Eigener Alarm-Ton:</strong> In der Web-UI kannst du optional eine <strong>Alarm-Audio-URL</strong> hinterlegen (z. B. ein Internetradio oder eine MP3-Datei von deinem UPnP-Server). Sollte der Stream beim Klingeln nicht erreichbar sein, fällt VoCat automatisch auf den eingebauten Piepton zurück – du verschläfst also nie.</li>
+<li><strong>Alarm abschalten:</strong> Tippe einfach irgendwo aufs <strong>Display</strong>, tippe auf den <strong>Kopf-Sensor</strong> oder klicke in der Web-UI auf <strong>„Alarm stoppen“</strong>.</li>
+</ul>
+<h3 id="timer-direkt-am-gerat-ansehen-loschen">Timer direkt am Gerät ansehen &amp; löschen<a class="headerlink" href="#timer-direkt-am-gerat-ansehen-loschen" title="Permanent link">&para;</a></h3>
+<p>Wische am Display von oben nach unten und wähle die Top-Level-Karte <strong><code>TIMER</code></strong>:</p>
+<div class="vocat-gallery">
+<figure>
+<p><img alt="Timer Top-Level" src="../assets/ui_timers_1_top_card.png" /></p>
+<figcaption>Top-Level-Karte <strong>TIMER</strong> zeigt live die Anzahl aktiver Timer</figcaption>
+</figure>
+<figure>
+<p><img alt="Timer Liste" src="../assets/ui_timers_2_list.png" /></p>
+<figcaption>Übersicht aller aktiven Countdowns &amp; Wecker inkl. Restzeit und Wiederholung</figcaption>
+</figure>
+</div>
+<ul>
+<li>Jeder Timer zeigt Countdown (<code>04:58</code>) bzw. Weckzeit + Restzeit (<code>07:00 · IN 56H 17M</code>) sowie Label und Wiederholungsmodus (<code>COUNTDOWN</code>, <code>MO-FR</code>, <code>TÄGLICH</code>, <code>EINMALIG</code>, <code>WAKEUP</code>).</li>
+<li>Über das rote <strong><code>✕</code></strong> rechts an einer Karte kannst du den Timer per <strong>2-Tap-Bestätigung</strong> (<em>„NOCHMAL TIPPEN: LÖSCHEN“</em>) direkt am Display entfernen.</li>
+<li>Im normalen Betrieb zeigt außerdem ein kleines <strong>Badge oben am Hauptdisplay</strong> den nächsten anstehenden Countdown an.</li>
+</ul>
+<hr />
+<h2 id="3-akku-anzeige-niedrigstand-warnung">3. Akku-Anzeige &amp; Niedrigstand-Warnung<a class="headerlink" href="#3-akku-anzeige-niedrigstand-warnung" title="Permanent link">&para;</a></h2>
+<p>Auf der ESP-VoCat v1.2 Hardware liest CustomVoCat den eingebauten <strong>TI BQ27220 I2C Fuel-Gauge</strong> (Adresse <code>0x55</code>) alle 5 Sekunden aus.</p>
+<div class="vocat-gallery">
+<figure>
+<p><img alt="Akku Top-Level Karte" src="../assets/ui_bat_1_top_card.png" /></p>
+<figcaption>Top-Level <strong>AKKU</strong>: 4 diagonale Ladeeinheiten, % &amp; Restlaufzeit</figcaption>
+</figure>
+<figure>
+<p><img alt="Akku Detailseite" src="../assets/ui_bat_2_detail_ok.png" /></p>
+<figcaption>Detailansicht: große %-Anzeige, Restlaufzeit (H/M), Spannung, Strom &amp; mAh</figcaption>
+</figure>
+<figure>
+<p><img alt="Akku schwach Detail" src="../assets/ui_bat_3_detail_low.png" /></p>
+<figcaption>Warnzustand unter 20 %: roter Rahmen, rotes Symbol und Restminuten</figcaption>
+</figure>
+<figure>
+<p><img alt="Hauptdisplay Akku-Warnung" src="../assets/ui_bat_4_face_low_warn.png" /></p>
+<figcaption>Bei <strong>&lt; 20 %</strong> (ohne Ladegerät): rotes leeres Akku-Symbol oben am Hauptdisplay</figcaption>
+</figure>
+</div>
+<h3 id="bedeutung-der-4-diagonalen-ladeeinheiten-farben">Bedeutung der 4 diagonalen Ladeeinheiten &amp; Farben<a class="headerlink" href="#bedeutung-der-4-diagonalen-ladeeinheiten-farben" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Ladestand / Zustand</th>
+<th style="text-align: left;">Gefüllte Balken</th>
+<th style="text-align: left;">Farbe</th>
+<th style="text-align: left;">Hinweis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>80 – 100 %</strong></td>
+<td style="text-align: left;">4 von 4</td>
+<td style="text-align: left;">Grün</td>
+<td style="text-align: left;">Voll / sehr gut geladen</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>55 – 79 %</strong></td>
+<td style="text-align: left;">3 von 4</td>
+<td style="text-align: left;">Grün</td>
+<td style="text-align: left;">Gut geladen</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>30 – 54 %</strong></td>
+<td style="text-align: left;">2 von 4</td>
+<td style="text-align: left;">Grün / Gelb</td>
+<td style="text-align: left;">Mittel</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>20 – 29 %</strong></td>
+<td style="text-align: left;">1 von 4</td>
+<td style="text-align: left;">Gelb</td>
+<td style="text-align: left;">Bald laden</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>&lt; 20 % (Akkubetrieb)</strong></td>
+<td style="text-align: left;">0–1 von 4</td>
+<td style="text-align: left;"><strong>Rot</strong></td>
+<td style="text-align: left;"><strong>Zusätzliches rotes Akku-Symbol oben am Hauptdisplay &amp; auf der Ruhe-Uhr</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Lädt (USB-C)</strong></td>
+<td style="text-align: left;">aktuell gefüllt</td>
+<td style="text-align: left;">Grün</td>
+<td style="text-align: left;">Zeigt <code>LÄDT</code> bzw. <code>VOLL IN …</code></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition tip">
+<p class="admonition-title">Per Sprache &amp; in der Web-UI abfragbar</p>
+<p>Du kannst VoCat jederzeit fragen: <em>„Wie voll ist dein Akku und wie lange hält er noch?“</em> – die Werte liegen sowohl im LLM-Werkzeug <code>device_status</code> als auch im <strong>System Status</strong> der Web-UI (<code>/api/status</code>).</p>
+</div>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../medien-und-bilder/" class="btn btn-neutral float-left" title="Medien, UPnP, Radio & Bilder"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../web-ui-und-server/" class="btn btn-neutral float-right" title="Web-UI, KI-Server & Deployment">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+    
+      <span><a href="../medien-und-bilder/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../web-ui-und-server/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+      <script src="../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

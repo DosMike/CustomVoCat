@@ -10,7 +10,7 @@ Das Begleiter-Gesicht zeigt dir jederzeit über Farbe und Mimik, was VoCat gerad
 
 | Farbe / Ansicht | Bedeutung |
 | :--- | :--- |
-| **Cyan (ruhig, kein Text)** | **Standby / Idle** – wartet auf „Hi, ESP“ oder einen Kopf-Tipp |
+| **Cyan (ruhig, kein Text)** | **Standby / Idle** – wartet auf „Hey, VoCat!“ oder einen Kopf-Tipp |
 | **Mintgrün** | **Hört zu** – aktive Sprachsession (`Listening…`) |
 | **Violett** | **Denkt nach / Werkzeuge laufen** (`Thinking…`) |
 | **Himmelblau** | **Spricht** – Sprachausgabe aktiv (du kannst jederzeit dazwischenreden!) |
@@ -39,7 +39,7 @@ Das Begleiter-Gesicht zeigt dir jederzeit über Farbe und Mimik, was VoCat gerad
 ### Mikrofon-Stumm-Taste (unterer Displayrand)
 
 - Das kleine **Mikrofon-Icon** am unteren Rand ist dauerhaft erreichbar.
-- **Im Standby (rot durchgestrichen):** Das WakeWord („Hi, ESP“) wird temporär ignoriert – ideal, wenn im Raum viel gesprochen wird oder VoCat nicht versehentlich aufwachen soll.
+- **Im Standby (rot durchgestrichen):** Das WakeWord („Hey, VoCat!“) wird temporär ignoriert – ideal, wenn im Raum viel gesprochen wird oder VoCat nicht versehentlich aufwachen soll.
 - **Während einer Sprachsession:** Solange das Mikro stummgeschaltet ist, sendet VoCat saubere Stille (`0`) an den Server. So kannst du in lauten Umgebungen kurz „muten“, damit die Spracherkennung (VAD) deinen Satz sauber abschließt und die KI antworten kann.
 
 ### Automatischer Ruhemodus & Aufwecken

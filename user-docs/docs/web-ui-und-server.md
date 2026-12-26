@@ -6,7 +6,7 @@ Jeder CustomVoCat hostet seine eigene Web-Oberfläche direkt auf dem ESP32-S3 (e
 
 - **System Status:** IP, WLAN-Signal (RSSI), Akku-Status, Medienplayer, freier RAM/PSRAM, UPnP-UUID.
 - **WLAN & Gerät:** WLAN-Scan, Live-Verbindungstest vor dem Speichern, Gerätename, Lautstärke, Display-Helligkeit, WakeWord an/aus, Ruhemodus (`clock` / `off` / `never`).
-- **KI / Realtime Endpoint:** WebSocket-URL, Modellname, API-Key (wird maskiert angezeigt).
+- **KI / Realtime Endpoint:** WebSocket-URL, Modellname, Stimme, API-Key (maskiert) und **Systemprompt (bis 1023 Zeichen)** inkl. Live-Zeichenzähler sowie WakeWord-Schalter (**„Hey, VoCat!“**).
 - **Zeitzone & Timer:** Browser-Zeitzone übernehmen, Timer/Wecker erstellen & löschen, Alarm stoppen, eigene Alarm-Audio-URL.
 - **Bild anzeigen:** Bild-URL oder direkte Datei-Übertragung ans runde Display.
 - **Diagnose & Betriebsprotokoll:** Aktives Fehler-Banner und die letzten 32 System-/Netzwerk-/KI-Ereignisse.
@@ -45,9 +45,17 @@ make local-rt-down
 
 ---
 
-## 4. Portables Offline-Docker-Release-Bundle (für anderen Rechner / Mini-PC / NAS)
+## 4. Portables Offline-Docker-Release-Bundle (Synology NAS, Mini-PC, Linux-Server)
 
-Für ein kompaktes Deployment auf einem zweiten Rechner (z. B. Home-Server oder Mini-PC mit LM Studio, Ollama oder OpenAI-Proxy) gibt es ein fertiges **Offline-Docker-Bundle**:
+Für ein kompaktes 24/7-Deployment auf einem zweiten Rechner (z. B. **Synology DS723+**, Home-Server oder Mini-PC mit LM Studio, Ollama oder OpenAI-Proxy) gibt es ein fertiges **Offline-Docker-Bundle** (`linux/amd64`):
+
+### Hardware-Empfehlung nach Betriebsmodus
+
+| Zielgerät | OpenAI-Proxy (`SKIP_LOCAL_SPEECH=true`) | Lokales Whisper + Piper | Lokales LLM (z. B. Qwen3.5-9B) |
+| :--- | :--- | :--- | :--- |
+| **Synology DS723+** *(Ryzen R1600, 2C/4T, ab 2 GB RAM)* | **Optimal** (~350 MB RAM, 24/7 direkt neben dem NAS-MediaServer) | Ab ≥ 4–8 GB RAM mit `WHISPER_MODEL=base` | Nicht empfohlen (zu langsam ohne GPU) |
+| **Raspberry Pi 5** *(8/16 GB, `arm64`)* | Sehr gut *(Images für `arm64` bauen)* | **Gut** (4 schnelle Kerne) | Machbar bis 3B/4B (~10–14 tok/s) |
+| **Mini-PC / Laptop mit GPU** *(Vulkan / ROCm / Apple Silicon)* | Optimal | Optimal | **Optimal** (> 30 tok/s in Echtzeit) |
 
 ### Bundle erstellen
 
@@ -57,27 +65,52 @@ make release-bundle
 
 Das Skript baut und exportiert alle benötigten Docker-Images (`customvocat-server`, `customvocat-searmcp`, `searxng/searxng`) inklusive Piper-Stimme (`de_DE-thorsten-medium`) in ein einzelnes Archiv unter `dist/customvocat-server-<DATUM>.tar`.
 
-### Auf dem Zielrechner auspacken & starten
+### Auf einer Synology NAS (z. B. DS723+) oder Linux-Server einrichten
 
-```bash
-tar -xf customvocat-server-*.tar
-cd customvocat-server-*
-cp .env.example .env
-# .env nach Wunsch anpassen (siehe unten)
-docker load -i images.tar.gz
-docker compose up -d
-```
+1. **Bundle kopieren & entpacken** (z. B. nach `/volume1/docker/`):
+   ```bash
+   tar -xf customvocat-server-*.tar
+   cd customvocat-server-*
+   cp .env.example .env
+   ```
+2. **`.env` für den schlanken OpenAI-Proxy-Modus anpassen** *(ideal für 2 GB RAM auf der Synology)*:
+   ```env
+   SKIP_LOCAL_SPEECH=true
+   REALTIME_UPSTREAM_URL=wss://api.openai.com/v1/realtime
+   OPENAI_REALTIME_MODEL=gpt-realtime-1.5
+   # Optional (leer lassen, wenn dein Key direkt in der VoCat Web-UI steht):
+   OPENAI_API_KEY=
+   ```
+3. **Images laden & starten** (auf der Synology per SSH mit `sudo`):
+   ```bash
+   sudo ./load-and-start.sh
+   ```
+   *(Das Skript führt `docker load -i images.tar.gz` und `docker compose up -d` automatisch aus. Danach erscheinen die Container auch im **Synology Container Manager**.)*
+4. **Health-Check prüfen:**
+   ```bash
+   curl -s http://127.0.0.1:8765/health
+   ```
+   Unter `mcp.tools` sollten alle 7 lokalen Werkzeuge (`web_search`, `web_research`, `upnp_list_servers`, `upnp_search_audio`, `upnp_browse`, `radio_search`, `image_search`) sichtbar sein.
+5. **In der VoCat Web-UI eintragen:**
+   - **Realtime URL:** `ws://<NAS-IP>:8765/v1/realtime/proxy`
+   - **Modell:** `gpt-realtime-1.5`
+   - **API-Key:** dein OpenAI-Key (`sk-…`)
+
+!!! tip "Synology DSM-Firewall"
+    Wenn die Synology-Firewall aktiv ist, lege unter **DSM → Systemsteuerung → Sicherheit → Firewall** eine Regel an, die das Docker-Subnetz (`172.16.0.0` / Maske `255.240.0.0`) zulässt – sowie TCP-Port `8765` aus dem Heimnetz für deinen VoCat. So funktionieren DNS, `upnp-mcp` (Port `8932`) und SearXNG ohne Reibung.
+    Das optionale `playwright`-MCP in `mcp_servers.json` kann auf der NAS auf `"enabled": false` gesetzt werden (es wird sonst einfach ohne Fehler übersprungen).
 
 ### Wichtigste `.env`-Einstellungen
 
 | Variable | Standard | Beschreibung |
 | :--- | :--- | :--- |
-| `LLM_BASE_URL` | `http://host.docker.internal:1234/v1` | OpenAI-kompatible Chat-API (z. B. LM Studio `:1234/v1`, Ollama `:11434/v1`, OpenAI oder `llama-server`) |
+| `REALTIME_UPSTREAM_URL` | *(leer)* | Für Synology/OpenAI-Proxy auf `wss://api.openai.com/v1/realtime` setzen (dann funktionieren `/v1/realtime/proxy` **und** `/v1/realtime` als Proxy) |
+| `OPENAI_API_KEY` | *(leer)* | Optionaler Fallback-Key für den OpenAI-Proxy (falls nicht in der VoCat Web-UI eingetragen) |
+| `SKIP_LOCAL_SPEECH` | `false` | Auf `true` setzen, wenn **nur** der OpenAI-Proxy genutzt wird (spart RAM, lädt kein Whisper/Piper) |
+| `LLM_BASE_URL` | `http://host.docker.internal:1234/v1` | OpenAI-kompatible Chat-API im lokalen Modus (LM Studio `:1234/v1`, Ollama `:11434/v1`, OpenAI oder `llama-server`) |
 | `LLM_MODEL` | `auto` | Bei `auto` erkennt der Server automatisch das geladene Modell über `/v1/models` |
 | `LLM_DISABLE_THINKING` | `true` | Schaltet Qwen3/3.5 Thinking-Blöcke ab für kurze Sprachantwort-Latenzen |
-| `OPENAI_API_KEY` | *(leer)* | Optionaler Fallback-Key für `/v1/realtime/proxy` (falls nicht in der VoCat Web-UI eingetragen) |
-| `SKIP_LOCAL_SPEECH` | `false` | Auf `true` setzen, wenn **nur** der OpenAI-Proxy genutzt wird (spart RAM, lädt kein Whisper/Piper) |
-| `WHISPER_MODEL` | `small` | Spracherkennung: `tiny`, `base`, `small`, `medium`, `large-v3-turbo` |
+| `WHISPER_MODEL` | `small` | Spracherkennung im lokalen Modus: `tiny`, `base`, `small`, `medium`, `large-v3-turbo` |
 | `PIPER_VOICE` | `de_DE-thorsten-medium` | Deutsche Standardstimme offline im Image; andere Stimmen werden beim Start automatisch geladen |
 | `VOCAT_SERVER_API_KEY` | *(leer)* | Optionales gemeinsames Passwort für den Zugriff auf den lokalen WebSocket-Server |
 

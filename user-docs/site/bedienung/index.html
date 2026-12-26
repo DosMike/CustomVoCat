@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="de" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="CustomVoCat" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>Bedienung am Gerät - CustomVoCat Benutzerhandbuch</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../assets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Bedienung am Ger\u00e4t";
+        var mkdocs_page_input_path = "bedienung.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href=".." class="icon icon-home"> CustomVoCat Benutzerhandbuch
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="..">Übersicht</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="..#was-kann-customvocat">Was kann CustomVoCat?</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="..#hardware-kurzuberblick-esp-vocat-v12">Hardware-Kurzüberblick (ESP-VoCat v1.2)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="..#schnellnavigation">Schnellnavigation</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../erste-schritte/">Erste Schritte & Einrichtung</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="../erste-schritte/#1-firmware-bauen-auf-esp-vocat-flashen">1. Firmware bauen &amp; auf ESP-VoCat flashen</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../erste-schritte/#firmware-bauen-via-docker-kein-lokales-esp-idf-notig">Firmware bauen (via Docker, kein lokales ESP-IDF nötig)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../erste-schritte/#firmware-per-usb-c-flashen-nvs-wlan-daten-bleiben-erhalten">Firmware per USB-C flashen (NVS &amp; WLAN-Daten bleiben erhalten)</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../erste-schritte/#2-ersteinrichtung-im-wlan-vocat-setup">2. Ersteinrichtung im WLAN (VoCat-Setup)</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../erste-schritte/#schritt-fur-schritt-am-smartphone-oder-laptop">Schritt-für-Schritt am Smartphone oder Laptop</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../erste-schritte/#3-ki-backend-systemprompt-zeitzone-einstellen">3. KI-Backend, Systemprompt &amp; Zeitzone einstellen</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../erste-schritte/#4-erster-test">4. Erster Test</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">Bedienung am Gerät</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#1-hauptbildschirm-zustande">1. Hauptbildschirm &amp; Zustände</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#mikrofon-stumm-taste-unterer-displayrand">Mikrofon-Stumm-Taste (unterer Displayrand)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#automatischer-ruhemodus-aufwecken">Automatischer Ruhemodus &amp; Aufwecken</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#2-wisch-menu-von-oben-nach-unten">2. Wisch-Menü (von oben nach unten)</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#top-level-eintrage">Top-Level-Einträge</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#3-kopf-touchsensor-gehause-tasten">3. Kopf-Touchsensor (Gehäuse-Tasten)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#4-status-led-tone">4. Status-LED &amp; Töne</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../sprachassistent/">Sprachassistent & Barge-In</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="../sprachassistent/#1-sprachsession-starten">1. Sprachsession starten</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../sprachassistent/#2-dazwischenreden-full-duplex-barge-in">2. Dazwischenreden (Full-Duplex Barge-In)</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../sprachassistent/#wie-verhindert-vocat-dass-er-sich-selbst-hort">Wie verhindert VoCat, dass er sich selbst hört?</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../sprachassistent/#3-wann-endet-eine-sprachsession">3. Wann endet eine Sprachsession?</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../sprachassistent/#4-eingebaute-fahigkeiten-beispiel-befehle">4. Eingebaute Fähigkeiten &amp; Beispiel-Befehle</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../medien-und-bilder/">Medien, UPnP, Radio & Bilder</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="../medien-und-bilder/#1-lokale-musik-horspiele-upnp-dlna-mediaserver">1. Lokale Musik &amp; Hörspiele (UPnP / DLNA MediaServer)</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../medien-und-bilder/#was-der-upnp-index-kann">Was der UPnP-Index kann</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../medien-und-bilder/#2-internetradio">2. Internetradio</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../medien-und-bilder/#3-wiedergabe-steuern">3. Wiedergabe steuern</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../medien-und-bilder/#4-vocat-als-upnpdlna-mediarenderer-nutzen">4. VoCat als UPnP/DLNA MediaRenderer nutzen</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../medien-und-bilder/#5-bilder-anzeigen">5. Bilder anzeigen</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../medien-und-bilder/#per-sprache-zeig-mir-ein-bild-von">Per Sprache („Zeig mir ein Bild von…“)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../medien-und-bilder/#uber-die-web-ui-oder-per-mcp">Über die Web-UI oder per MCP</a>
+    </li>
+        </ul>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../timer-wecker-akku/">Timer, Wecker & Akku</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="../timer-wecker-akku/#1-uhrzeit-zeitzone">1. Uhrzeit &amp; Zeitzone</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../timer-wecker-akku/#2-timer-wiederkehrende-wecker">2. Timer &amp; wiederkehrende Wecker</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../timer-wecker-akku/#unterstutzte-timer-arten">Unterstützte Timer-Arten</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../timer-wecker-akku/#aktionen-bei-ablauf">Aktionen bei Ablauf</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../timer-wecker-akku/#weckton-eigener-alarm-stream">Weckton &amp; eigener Alarm-Stream</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../timer-wecker-akku/#timer-direkt-am-gerat-ansehen-loschen">Timer direkt am Gerät ansehen &amp; löschen</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../timer-wecker-akku/#3-akku-anzeige-niedrigstand-warnung">3. Akku-Anzeige &amp; Niedrigstand-Warnung</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../timer-wecker-akku/#bedeutung-der-4-diagonalen-ladeeinheiten-farben">Bedeutung der 4 diagonalen Ladeeinheiten &amp; Farben</a>
+    </li>
+        </ul>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../web-ui-und-server/">Web-UI, KI-Server & Deployment</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="../web-ui-und-server/#1-eingebaute-web-ui-httpip">1. Eingebaute Web-UI (http://&lt;IP&gt;/)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../web-ui-und-server/#2-die-drei-ki-betriebsmodi-im-vergleich">2. Die drei KI-Betriebsmodi im Vergleich</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../web-ui-und-server/#3-lokalen-server-starten-entwicklungs-setup">3. Lokalen Server starten (Entwicklungs-Setup)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../web-ui-und-server/#4-portables-offline-docker-release-bundle-synology-nas-mini-pc-linux-server">4. Portables Offline-Docker-Release-Bundle (Synology NAS, Mini-PC, Linux-Server)</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../web-ui-und-server/#hardware-empfehlung-nach-betriebsmodus">Hardware-Empfehlung nach Betriebsmodus</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../web-ui-und-server/#bundle-erstellen">Bundle erstellen</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../web-ui-und-server/#auf-einer-synology-nas-z-b-ds723-oder-linux-server-einrichten">Auf einer Synology NAS (z. B. DS723+) oder Linux-Server einrichten</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../web-ui-und-server/#wichtigste-env-einstellungen">Wichtigste .env-Einstellungen</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../web-ui-und-server/#5-erweiterbarkeit-uber-mcp">5. Erweiterbarkeit über MCP</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../web-ui-und-server/#externe-mcp-server-fur-vocat-anbinden">Externe MCP-Server für VoCat anbinden</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../web-ui-und-server/#vocat-selbst-als-mcp-gerat-steuern">VoCat selbst als MCP-Gerät steuern</a>
+    </li>
+        </ul>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../fehlerbehebung/">Diagnose, Fehlerbehebung & Emulator</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="../fehlerbehebung/#1-fehler-am-display-in-der-web-ui-prufen">1. Fehler am Display &amp; in der Web-UI prüfen</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../fehlerbehebung/#2-haufige-fehlercodes-losungen">2. Häufige Fehlercodes &amp; Lösungen</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../fehlerbehebung/#3-gerat-neu-starten-oder-wlan-zurucksetzen">3. Gerät neu starten oder WLAN zurücksetzen</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../fehlerbehebung/#4-testen-im-qemu-hardware-emulator-ohne-echte-hardware">4. Testen im QEMU-Hardware-Emulator (ohne echte Hardware)</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">CustomVoCat Benutzerhandbuch</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">Bedienung am Gerät</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../erste-schritte/" class="btn btn-neutral float-left" title="Erste Schritte & Einrichtung"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+        <a href="../sprachassistent/" class="btn btn-neutral float-right" title="Sprachassistent & Barge-In">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="bedienung-am-gerat">Bedienung am Gerät<a class="headerlink" href="#bedienung-am-gerat" title="Permanent link">&para;</a></h1>
+<p>CustomVoCat lässt sich komplett direkt am Gerät über drei Eingabewege steuern: das <strong>runde Touch-Display</strong>, den <strong>kapazitiven Kopf-Sensor</strong> am Gehäuse und natürlich <strong>per Sprache</strong>.</p>
+<hr />
+<h2 id="1-hauptbildschirm-zustande">1. Hauptbildschirm &amp; Zustände<a class="headerlink" href="#1-hauptbildschirm-zustande" title="Permanent link">&para;</a></h2>
+<p>Das Begleiter-Gesicht zeigt dir jederzeit über Farbe und Mimik, was VoCat gerade tut:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Farbe / Ansicht</th>
+<th style="text-align: left;">Bedeutung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Cyan (ruhig, kein Text)</strong></td>
+<td style="text-align: left;"><strong>Standby / Idle</strong> – wartet auf „Hey, VoCat!“ oder einen Kopf-Tipp</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Mintgrün</strong></td>
+<td style="text-align: left;"><strong>Hört zu</strong> – aktive Sprachsession (<code>Listening…</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Violett</strong></td>
+<td style="text-align: left;"><strong>Denkt nach / Werkzeuge laufen</strong> (<code>Thinking…</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Himmelblau</strong></td>
+<td style="text-align: left;"><strong>Spricht</strong> – Sprachausgabe aktiv (du kannst jederzeit dazwischenreden!)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Warmes Gelb / Amber</strong></td>
+<td style="text-align: left;"><strong>Medienwiedergabe</strong> – Musik, Hörspiel oder Internetradio läuft</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Rot pulsierend (Vollbild)</strong></td>
+<td style="text-align: left;"><strong>Wecker / Alarm</strong> oder <strong>Fehlermeldung</strong> (Antippen beendet / schließt)</td>
+</tr>
+</tbody>
+</table>
+<div class="vocat-gallery">
+<figure>
+<p><img alt="Idle mit Mikro-Icon" src="../assets/ui_new_1_idle_mic.png" /></p>
+<figcaption>Standby: ruhiges Gesicht, unten das kompakte Mikrofon-Icon</figcaption>
+</figure>
+<figure>
+<p><img alt="Mikrofon stummgeschaltet" src="../assets/ui_new_2_muted_icon.png" /></p>
+<figcaption>Mikrofon stumm (rot durchgestrichen): blockiert auch das WakeWord</figcaption>
+</figure>
+<figure>
+<p><img alt="Einschlaf-Animation" src="../assets/ui_sleep_2_sleeping.png" /></p>
+<figcaption>Nach 45 s Inaktivität: Gesicht schläft mit „Zzz“ ein</figcaption>
+</figure>
+<figure>
+<p><img alt="Gedimmte Ruhe-Uhr" src="../assets/ui_sleep_3_clock.png" /></p>
+<figcaption>Nach 60 s: gedimmte Uhr (50 %) oder Display aus (konfigurierbar)</figcaption>
+</figure>
+</div>
+<h3 id="mikrofon-stumm-taste-unterer-displayrand">Mikrofon-Stumm-Taste (unterer Displayrand)<a class="headerlink" href="#mikrofon-stumm-taste-unterer-displayrand" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Das kleine <strong>Mikrofon-Icon</strong> am unteren Rand ist dauerhaft erreichbar.</li>
+<li><strong>Im Standby (rot durchgestrichen):</strong> Das WakeWord („Hey, VoCat!“) wird temporär ignoriert – ideal, wenn im Raum viel gesprochen wird oder VoCat nicht versehentlich aufwachen soll.</li>
+<li><strong>Während einer Sprachsession:</strong> Solange das Mikro stummgeschaltet ist, sendet VoCat saubere Stille (<code>0</code>) an den Server. So kannst du in lauten Umgebungen kurz „muten“, damit die Spracherkennung (VAD) deinen Satz sauber abschließt und die KI antworten kann.</li>
+</ul>
+<h3 id="automatischer-ruhemodus-aufwecken">Automatischer Ruhemodus &amp; Aufwecken<a class="headerlink" href="#automatischer-ruhemodus-aufwecken" title="Permanent link">&para;</a></h3>
+<p>Im reinen Standby (keine Sprachsession, keine Medienwiedergabe) läuft automatisch eine sanfte Ruhe-Sequenz:</p>
+<ol>
+<li><strong>Nach 30 Sekunden:</strong> Augenlider werden langsam schwer (<em>drowsy</em>), Helligkeit sinkt leicht.</li>
+<li><strong>Nach 45 Sekunden:</strong> Augen schließen sich mit kleiner <em>Zzz</em>-Animation (<em>sleeping</em>).</li>
+<li><strong>Nach 60 Sekunden:</strong> Je nach Einstellung in der Web-UI zeigt das Display eine <strong>gedimmte Uhr bei 50 % Helligkeit</strong> (<code>clock</code>, Standard) oder <strong>schaltet sich aus</strong> (<code>off</code>). Über <code>never</code> bleibt das Gesicht dauerhaft wach.</li>
+<li><strong>Aufwecken:</strong> Ein kurzes <strong>Antippen des Displays</strong> (oder Kopf-Sensor / WakeWord) weckt VoCat sofort wieder auf. Der erste Tipp weckt dabei nur auf und löst noch keinen versehentlichen Button aus.</li>
+</ol>
+<hr />
+<h2 id="2-wisch-menu-von-oben-nach-unten">2. Wisch-Menü (von oben nach unten)<a class="headerlink" href="#2-wisch-menu-von-oben-nach-unten" title="Permanent link">&para;</a></h2>
+<p>Wische am Display <strong>von oben nach unten</strong>, um das kreisförmige Icon-Menü zu öffnen.</p>
+<ul>
+<li><strong>Navigation im Karussell:</strong> Nach <strong>links/rechts wischen</strong> (oder auf die Pfeile <code>&lt;</code> / <code>&gt;</code> tippen) wechselt die Karte; <strong>Mitte antippen</strong> öffnet den Eintrag.</li>
+<li><strong>Zurück / Schließen:</strong> Oben mittig sitzt immer ein rundes Icon – <strong><code>✕</code></strong> schließt das Hauptmenü, <strong><code>↩</code></strong> geht eine Ebene zurück.</li>
+</ul>
+<h3 id="top-level-eintrage">Top-Level-Einträge<a class="headerlink" href="#top-level-eintrage" title="Permanent link">&para;</a></h3>
+<p>Das Hauptmenü bietet <strong>vier Top-Level-Karten</strong>:</p>
+<ol>
+<li><strong><code>EINSTELLUNGEN</code></strong> → Untermenü mit <strong><code>WIFI</code></strong>, <strong><code>LAUTSTÄRKE</code></strong> und <strong><code>HELLIGKEIT</code></strong></li>
+<li><strong><code>TIMER</code></strong> → Alle aktiven Timer &amp; Wecker ansehen und per 2-Tap löschen</li>
+<li><strong><code>AKKU</code></strong> → Ladestand (%), Restlaufzeit, Spannung, Strom &amp; mAh</li>
+<li><strong><code>NEUSTART</code></strong> → Sicherheitsabfrage (<code>NEIN</code> / <code>NEUSTART</code>) zum sauberen Reboot</li>
+</ol>
+<div class="vocat-gallery">
+<figure>
+<p><img alt="Menü Einstellungen" src="../assets/ui_menu_1_top_settings.png" /></p>
+<figcaption>Top-Level 1: <strong>EINSTELLUNGEN</strong></figcaption>
+</figure>
+<figure>
+<p><img alt="Menü Timer" src="../assets/ui_timers_1_top_card.png" /></p>
+<figcaption>Top-Level 2: <strong>TIMER</strong> (zeigt Anzahl aktiver Timer)</figcaption>
+</figure>
+<figure>
+<p><img alt="Menü Akku" src="../assets/ui_bat_1_top_card.png" /></p>
+<figcaption>Top-Level 3: <strong>AKKU</strong> (4 diagonale Einheiten, % &amp; Restzeit)</figcaption>
+</figure>
+<figure>
+<p><img alt="Lautstärke-Regler" src="../assets/ui_menu_7_volume.png" /></p>
+<figcaption><strong>EINSTELLUNGEN → LAUTSTÄRKE</strong> (Slider, −/+, Stumm)</figcaption>
+</figure>
+<figure>
+<p><img alt="Helligkeits-Regler" src="../assets/ui_menu_8_brightness.png" /></p>
+<figcaption><strong>EINSTELLUNGEN → HELLIGKEIT</strong> (speichert dauerhaft)</figcaption>
+</figure>
+<figure>
+<p><img alt="WLAN Info und QR" src="../assets/ui_menu_5_wifi_top.png" /></p>
+<figcaption><strong>EINSTELLUNGEN → WIFI</strong> (IP, RSSI, QR &amp; Reset beim Scrollen)</figcaption>
+</figure>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">WLAN zurücksetzen ohne PC</p>
+<p>In <strong><code>EINSTELLUNGEN → WIFI</code></strong> kannst du nach unten scrollen. Dort liegt der rote Button <strong><code>WLAN ZURÜCKSETZEN</code></strong>. Aus Sicherheitsgründen erfordert er eine <strong>2-Tap-Bestätigung</strong> (<em>„RESET BESTÄTIGEN?“</em>) – danach löscht VoCat die gespeicherten WLAN-Daten und startet sofort wieder im <code>VoCat-Setup</code>-AP.</p>
+</div>
+<hr />
+<h2 id="3-kopf-touchsensor-gehause-tasten">3. Kopf-Touchsensor (Gehäuse-Tasten)<a class="headerlink" href="#3-kopf-touchsensor-gehause-tasten" title="Permanent link">&para;</a></h2>
+<p>Die beiden kapazitiven Sensoren unter dem oberen Gehäuse (CH6 &amp; CH7) liegen konstruktionsbedingt sehr nah beieinander. CustomVoCat fasst sie deshalb zu <strong>einem einzigen, entprellten Kopf-Sensor</strong> (350 ms Cooldown) zusammen – du musst also nie genau eine bestimmte Stelle treffen:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Geste</th>
+<th style="text-align: left;">Kontext</th>
+<th style="text-align: left;">Aktion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Kurz tippen</strong> (<code>&lt; 0,8 s</code>)</td>
+<td style="text-align: left;">Alarm klingelt</td>
+<td style="text-align: left;"><strong>Alarm sofort stoppen</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Kurz tippen</strong> (<code>&lt; 0,8 s</code>)</td>
+<td style="text-align: left;">Fehler-Overlay, Bild oder Menü offen</td>
+<td style="text-align: left;"><strong>Overlay / Bild / Menü schließen</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Kurz tippen</strong> (<code>&lt; 0,8 s</code>)</td>
+<td style="text-align: left;">Sprachsession aktiv</td>
+<td style="text-align: left;"><strong>Sprachsession beenden</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Kurz tippen</strong> (<code>&lt; 0,8 s</code>)</td>
+<td style="text-align: left;">Standby oder Medienwiedergabe</td>
+<td style="text-align: left;"><strong>Neue Sprachsession starten</strong> (Medien pausieren sanft)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Gedrückt halten</strong> (<code>≥ 0,8 s</code>)</td>
+<td style="text-align: left;">Medien laufen (keine Sprachsession)</td>
+<td style="text-align: left;"><strong>Medienwiedergabe komplett stoppen</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Gedrückt halten</strong> (<code>≥ 0,8 s</code>)</td>
+<td style="text-align: left;">Kein Medium aktiv</td>
+<td style="text-align: left;"><strong>Mikrofon &amp; WakeWord stumm/aktiv umschalten</strong> (mit Bestätigungston)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="4-status-led-tone">4. Status-LED &amp; Töne<a class="headerlink" href="#4-status-led-tone" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Grüne LED (Mikrofon-Board):</strong> Leuchtet bei aktiver Sprachsession (solange Mikro nicht gemutet), bei Medienwiedergabe und bei aktivem Alarm.</li>
+<li><strong>Aufsteigender Doppelton:</strong> Sprachsession gestartet / Mikrofon wieder aktiviert.</li>
+<li><strong>Absteigender Doppelton:</strong> Mikrofon stummgeschaltet / Medien gestoppt / Verbindungsfehler.</li>
+</ul>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../erste-schritte/" class="btn btn-neutral float-left" title="Erste Schritte & Einrichtung"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../sprachassistent/" class="btn btn-neutral float-right" title="Sprachassistent & Barge-In">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+    
+      <span><a href="../erste-schritte/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../sprachassistent/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+      <script src="../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

@@ -8,8 +8,17 @@ CustomVoCat nutzt das **OpenAI Realtime WebSocket-Protokoll** (Audio-Streaming m
 
 Du hast zwei Möglichkeiten:
 
-1. **Per WakeWord:** Sag deutlich **„Hi, ESP“** (lokale Erkennung durch ESP-SR WakeNet9 direkt auf dem ESP32-S3, funktioniert ohne Internet).
+1. **Per WakeWord:** Sag deutlich **„Hey, VoCat!“** – erkannt durch unser eigenes, lokal trainiertes **Int8-DS-CNN-Modell** (18,6 KB, läuft komplett offline auf dem ESP32-S3 und auch im QEMU-Emulator, mit automatischer Stille-Erkennung zum Stromsparen).
 2. **Per Kopf-Sensor:** Tippe kurz oben auf das Gehäuse.
+
+!!! tip "WakeWord auf die eigene Stimme feintunen"
+    Falls du „Hey, VoCat!“ noch besser an deine eigene Stimme oder Raumakustik anpassen möchtest, kannst du 5–10 kurze `.wav`-Aufnahmen in `wakeword_trainer/custom_positives/` ablegen und das Modell lokal neu trainieren:
+    ```bash
+    .venv-ww/bin/python wakeword_trainer/generate_dataset.py
+    .venv-ww/bin/python wakeword_trainer/train_and_export.py
+    make fw-docker-build
+    ```
+    Das Skript exportiert direkt die neue `firmware/main/vocat_wakeword_model.h`.
 
 !!! note "Medien werden nicht abgebrochen"
     Wenn gerade Musik, ein Hörspiel oder Radio läuft, wird die Wiedergabe beim Start einer Sprachsession nur **automatisch pausiert (geduckt)** und läuft nach dem Ende der Sprachsession an derselben Stelle weiter – außer du startest per Sprache ein neues Medium oder sagst *„Stopp“*.

@@ -27,11 +27,11 @@ CustomVoCat ist für den produktiven Alltag ohne USB-Kabel ausgelegt: Tritt ein 
 | **`API_KEY_MISSING`** | OpenAI Cloud-URL aktiv, aber kein API-Key gespeichert | In der Web-UI unter *Realtime AI* deinen OpenAI API-Key eintragen – oder URL auf den lokalen Server (`ws://…:8765/v1/realtime`) umstellen. |
 | **`API_KEY_INVALID`** *(HTTP 401/403)* | OpenAI API-Key ungültig, widerrufen oder vertippt | Neuen Key in der Web-UI (bzw. bei Proxy-Fallback in `realtime_server/.env`) eintragen und speichern. |
 | **`API_QUOTA`** *(HTTP 429)* | OpenAI-Guthaben erschöpft oder Rate-Limit erreicht | Guthaben im OpenAI-Dashboard prüfen oder auf den lokalen KI-Server umschalten. |
-| **`LLM_UNREACHABLE`** | Lokaler KI-Server (LM Studio / Ollama / `llama-server`) nicht erreichbar | Prüfen, ob der Server läuft (`docker ps`, `LLM_BASE_URL` in `.env` bzw. Port `8765` im LAN erreichbar). |
+| **`LLM_UNREACHABLE`** *(z. B. `gaierror`)* | Lokaler KI-Server nicht erreichbar, `REALTIME_UPSTREAM_URL` fehlt/falsch oder Container-DNS auf Synology blockiert | Prüfen, ob `REALTIME_UPSTREAM_URL=wss://api.openai.com/v1/realtime` in `.env` gesetzt ist, Container-Logs (`sudo docker logs vocat-realtime --tail 25`) ansehen und bei Synology das Docker-Subnetz (`172.16.0.0/12`) in der DSM-Firewall freigeben. |
 | **`WIFI_AUTH_FAIL` / `NO_NETWORK`** | Router nicht erreichbar oder WLAN-Passwort geändert | Am Gerät von oben nach unten wischen → **`EINSTELLUNGEN`** → **`WIFI`** → nach unten scrollen → **`WLAN ZURÜCKSETZEN`** (2× tippen) und neu über `VoCat-Setup` verbinden. |
-| **`MEDIA_OPEN_ERR`** | UPnP-Track oder Radio-Stream nicht erreichbar / nicht unterstütztes Format (z. B. `.wma`) | Prüfen, ob der NAS-/UPnP-Server online ist und der Track im MP3- oder WAV-Format vorliegt. |
-| **UPnP-Server wird nicht gefunden** | `upnp-mcp`-Container läuft nicht im Host-Netzwerk oder Firewall blockiert SSDP (UDP `1900`) | Container `vocat-upnp-mcp` prüfen (`docker logs vocat-upnp-mcp`) und sicherstellen, dass `network_mode: host` aktiv ist. |
-| **WakeWord reagiert nicht** | Mikrofon ist am Display stummgeschaltet (rotes Mikro-Icon unten) oder WakeWord in Web-UI deaktiviert | Unten auf das rote Mikrofon-Icon tippen (oder Kopf-Sensor ≥ 0,8 s halten), sodass es wieder aktiv ist. |
+| **`MEDIA_OPEN_ERR` / `MEDIA_OOM`** | UPnP-Track oder Radio-Stream nicht erreichbar, Format nicht unterstützt (z. B. `.wma`) oder zu wenig freier RAM | Prüfen, ob der NAS-/UPnP-Server online ist und der Track im MP3- oder WAV-Format vorliegt; bei `MEDIA_OOM` aktuelle Firmware mit PSRAM-Media-Stack flashen. |
+| **UPnP-Server wird nicht gefunden** | `upnp-mcp`-Container läuft nicht im Host-Netzwerk oder Firewall blockiert SSDP (UDP `1900`) bzw. Port `8932` | Container `vocat-upnp-mcp` prüfen (`docker logs vocat-upnp-mcp`), sicherstellen dass `network_mode: host` aktiv ist und auf Synology Port `8932` fürs Docker-Subnetz erlauben. |
+| **WakeWord („Hey, VoCat!“) reagiert nicht** | Mikrofon ist am Display stummgeschaltet (rotes Mikro-Icon unten) oder WakeWord in Web-UI deaktiviert | Unten auf das rote Mikrofon-Icon tippen (oder Kopf-Sensor ≥ 0,8 s halten), sodass es wieder aktiv ist; ggf. „Hey, VoCat!“ deutlich und ohne lange Pause sprechen. |
 
 ---
 
@@ -55,5 +55,5 @@ make qemu-run-custom
 ```
 
 - **Web-UI im Emulator:** `http://127.0.0.1:8080/`
-- **Kopf-Sensor im Emulator:** Taste/Button **Touch Pad 1** im Emulator-Fenster klicken (löst eine Sprachsession aus).
+- **WakeWord & Kopf-Sensor im Emulator:** Unser eigenes **„Hey, VoCat!“**-Modell funktioniert auch direkt im QEMU-Emulator über das PC-Mikrofon – zusätzlich startet **Touch Pad 1** im Emulator-Fenster jederzeit sofort eine Sprachsession.
 - **Wisch-Menü im Emulator:** Mit der Maus im runden Display von oben nach unten ziehen.

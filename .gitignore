@@ -27,7 +27,6 @@ __pycache__/
 .venv-ww/
 wakeword_trainer/data/
 wakeword_trainer/voices/
-user-docs/site/
 .DS_Store
 .vscode/
 *.o

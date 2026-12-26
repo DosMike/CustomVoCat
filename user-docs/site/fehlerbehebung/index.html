@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="de" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="CustomVoCat" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>Diagnose, Fehlerbehebung & Emulator - CustomVoCat Benutzerhandbuch</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../assets/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Diagnose, Fehlerbehebung \u0026 Emulator";
+        var mkdocs_page_input_path = "fehlerbehebung.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href=".." class="icon icon-home"> CustomVoCat Benutzerhandbuch
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="..">Übersicht</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="..#was-kann-customvocat">Was kann CustomVoCat?</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="..#hardware-kurzuberblick-esp-vocat-v12">Hardware-Kurzüberblick (ESP-VoCat v1.2)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="..#schnellnavigation">Schnellnavigation</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../erste-schritte/">Erste Schritte & Einrichtung</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="../erste-schritte/#1-firmware-bauen-auf-esp-vocat-flashen">1. Firmware bauen &amp; auf ESP-VoCat flashen</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../erste-schritte/#firmware-bauen-via-docker-kein-lokales-esp-idf-notig">Firmware bauen (via Docker, kein lokales ESP-IDF nötig)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../erste-schritte/#firmware-per-usb-c-flashen-nvs-wlan-daten-bleiben-erhalten">Firmware per USB-C flashen (NVS &amp; WLAN-Daten bleiben erhalten)</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../erste-schritte/#2-ersteinrichtung-im-wlan-vocat-setup">2. Ersteinrichtung im WLAN (VoCat-Setup)</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../erste-schritte/#schritt-fur-schritt-am-smartphone-oder-laptop">Schritt-für-Schritt am Smartphone oder Laptop</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../erste-schritte/#3-ki-backend-systemprompt-zeitzone-einstellen">3. KI-Backend, Systemprompt &amp; Zeitzone einstellen</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../erste-schritte/#4-erster-test">4. Erster Test</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../bedienung/">Bedienung am Gerät</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="../bedienung/#1-hauptbildschirm-zustande">1. Hauptbildschirm &amp; Zustände</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../bedienung/#mikrofon-stumm-taste-unterer-displayrand">Mikrofon-Stumm-Taste (unterer Displayrand)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../bedienung/#automatischer-ruhemodus-aufwecken">Automatischer Ruhemodus &amp; Aufwecken</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../bedienung/#2-wisch-menu-von-oben-nach-unten">2. Wisch-Menü (von oben nach unten)</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../bedienung/#top-level-eintrage">Top-Level-Einträge</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../bedienung/#3-kopf-touchsensor-gehause-tasten">3. Kopf-Touchsensor (Gehäuse-Tasten)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../bedienung/#4-status-led-tone">4. Status-LED &amp; Töne</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../sprachassistent/">Sprachassistent & Barge-In</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="../sprachassistent/#1-sprachsession-starten">1. Sprachsession starten</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../sprachassistent/#2-dazwischenreden-full-duplex-barge-in">2. Dazwischenreden (Full-Duplex Barge-In)</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../sprachassistent/#wie-verhindert-vocat-dass-er-sich-selbst-hort">Wie verhindert VoCat, dass er sich selbst hört?</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../sprachassistent/#3-wann-endet-eine-sprachsession">3. Wann endet eine Sprachsession?</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../sprachassistent/#4-eingebaute-fahigkeiten-beispiel-befehle">4. Eingebaute Fähigkeiten &amp; Beispiel-Befehle</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../medien-und-bilder/">Medien, UPnP, Radio & Bilder</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="../medien-und-bilder/#1-lokale-musik-horspiele-upnp-dlna-mediaserver">1. Lokale Musik &amp; Hörspiele (UPnP / DLNA MediaServer)</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../medien-und-bilder/#was-der-upnp-index-kann">Was der UPnP-Index kann</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../medien-und-bilder/#2-internetradio">2. Internetradio</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../medien-und-bilder/#3-wiedergabe-steuern">3. Wiedergabe steuern</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../medien-und-bilder/#4-vocat-als-upnpdlna-mediarenderer-nutzen">4. VoCat als UPnP/DLNA MediaRenderer nutzen</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../medien-und-bilder/#5-bilder-anzeigen">5. Bilder anzeigen</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../medien-und-bilder/#per-sprache-zeig-mir-ein-bild-von">Per Sprache („Zeig mir ein Bild von…“)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../medien-und-bilder/#uber-die-web-ui-oder-per-mcp">Über die Web-UI oder per MCP</a>
+    </li>
+        </ul>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../timer-wecker-akku/">Timer, Wecker & Akku</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="../timer-wecker-akku/#1-uhrzeit-zeitzone">1. Uhrzeit &amp; Zeitzone</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../timer-wecker-akku/#2-timer-wiederkehrende-wecker">2. Timer &amp; wiederkehrende Wecker</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../timer-wecker-akku/#unterstutzte-timer-arten">Unterstützte Timer-Arten</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../timer-wecker-akku/#aktionen-bei-ablauf">Aktionen bei Ablauf</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../timer-wecker-akku/#weckton-eigener-alarm-stream">Weckton &amp; eigener Alarm-Stream</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../timer-wecker-akku/#timer-direkt-am-gerat-ansehen-loschen">Timer direkt am Gerät ansehen &amp; löschen</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../timer-wecker-akku/#3-akku-anzeige-niedrigstand-warnung">3. Akku-Anzeige &amp; Niedrigstand-Warnung</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../timer-wecker-akku/#bedeutung-der-4-diagonalen-ladeeinheiten-farben">Bedeutung der 4 diagonalen Ladeeinheiten &amp; Farben</a>
+    </li>
+        </ul>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../web-ui-und-server/">Web-UI, KI-Server & Deployment</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="../web-ui-und-server/#1-eingebaute-web-ui-httpip">1. Eingebaute Web-UI (http://&lt;IP&gt;/)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../web-ui-und-server/#2-die-drei-ki-betriebsmodi-im-vergleich">2. Die drei KI-Betriebsmodi im Vergleich</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../web-ui-und-server/#3-lokalen-server-starten-entwicklungs-setup">3. Lokalen Server starten (Entwicklungs-Setup)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../web-ui-und-server/#4-portables-offline-docker-release-bundle-synology-nas-mini-pc-linux-server">4. Portables Offline-Docker-Release-Bundle (Synology NAS, Mini-PC, Linux-Server)</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../web-ui-und-server/#hardware-empfehlung-nach-betriebsmodus">Hardware-Empfehlung nach Betriebsmodus</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../web-ui-und-server/#bundle-erstellen">Bundle erstellen</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../web-ui-und-server/#auf-einer-synology-nas-z-b-ds723-oder-linux-server-einrichten">Auf einer Synology NAS (z. B. DS723+) oder Linux-Server einrichten</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../web-ui-und-server/#wichtigste-env-einstellungen">Wichtigste .env-Einstellungen</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../web-ui-und-server/#5-erweiterbarkeit-uber-mcp">5. Erweiterbarkeit über MCP</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../web-ui-und-server/#externe-mcp-server-fur-vocat-anbinden">Externe MCP-Server für VoCat anbinden</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../web-ui-und-server/#vocat-selbst-als-mcp-gerat-steuern">VoCat selbst als MCP-Gerät steuern</a>
+    </li>
+        </ul>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">Diagnose, Fehlerbehebung & Emulator</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#1-fehler-am-display-in-der-web-ui-prufen">1. Fehler am Display &amp; in der Web-UI prüfen</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#2-haufige-fehlercodes-losungen">2. Häufige Fehlercodes &amp; Lösungen</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#3-gerat-neu-starten-oder-wlan-zurucksetzen">3. Gerät neu starten oder WLAN zurücksetzen</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#4-testen-im-qemu-hardware-emulator-ohne-echte-hardware">4. Testen im QEMU-Hardware-Emulator (ohne echte Hardware)</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">CustomVoCat Benutzerhandbuch</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">Diagnose, Fehlerbehebung & Emulator</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+    <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
+        <a href="../web-ui-und-server/" class="btn btn-neutral float-left" title="Web-UI, KI-Server & Deployment"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
+    </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="diagnose-fehlerbehebung-emulator">Diagnose, Fehlerbehebung &amp; Emulator<a class="headerlink" href="#diagnose-fehlerbehebung-emulator" title="Permanent link">&para;</a></h1>
+<p>CustomVoCat ist für den produktiven Alltag ohne USB-Kabel ausgelegt: Tritt ein Problem auf, zeigt das Display eine klare Meldung auf Deutsch an und protokolliert alle Details in der Web-UI.</p>
+<div class="vocat-gallery">
+<figure>
+<p><img alt="Fehler-Overlay am Display" src="../assets/ui_err_2_http401.png" /></p>
+<figcaption>Prominentes Fehler-Overlay am Display inkl. Ursache, Web-UI-Adresse &amp; „Tippen: OK“</figcaption>
+</figure>
+</div>
+<hr />
+<h2 id="1-fehler-am-display-in-der-web-ui-prufen">1. Fehler am Display &amp; in der Web-UI prüfen<a class="headerlink" href="#1-fehler-am-display-in-der-web-ui-prufen" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Am Display:</strong> Kritische Fehler (z. B. fehlender oder ungültiger API-Key, WLAN-Verbindungsfehler, Stream nicht erreichbar) erscheinen rot pulsierend mit verständlicher deutscher Beschreibung und der eigenen Web-UI-Adresse (<code>WEB-UI: HTTP://&lt;IP&gt;</code>). Ein kurzer Tipp aufs Display oder den Kopf-Sensor blendet die Meldung aus.</li>
+<li><strong>In der Web-UI (<code>http://&lt;IP&gt;/</code>):</strong></li>
+<li>Ganz oben erscheint bei aktiven Problemen ein rotes <strong>Fehler-Banner</strong> mit Quelle, Fehlercode und Uhrzeit.</li>
+<li>Ganz unten im Bereich <strong>„Diagnose &amp; Betriebsprotokoll“</strong> findest du die letzten <strong>32 Ereignisse</strong> (Boot, WLAN, Realtime-Session, Medienfehler) inkl. Buttons zum Leeren.</li>
+</ul>
+<hr />
+<h2 id="2-haufige-fehlercodes-losungen">2. Häufige Fehlercodes &amp; Lösungen<a class="headerlink" href="#2-haufige-fehlercodes-losungen" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Fehlercode / Symptom</th>
+<th style="text-align: left;">Ursache</th>
+<th style="text-align: left;">Lösung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong><code>API_KEY_MISSING</code></strong></td>
+<td style="text-align: left;">OpenAI Cloud-URL aktiv, aber kein API-Key gespeichert</td>
+<td style="text-align: left;">In der Web-UI unter <em>Realtime AI</em> deinen OpenAI API-Key eintragen – oder URL auf den lokalen Server (<code>ws://…:8765/v1/realtime</code>) umstellen.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>API_KEY_INVALID</code></strong> <em>(HTTP 401/403)</em></td>
+<td style="text-align: left;">OpenAI API-Key ungültig, widerrufen oder vertippt</td>
+<td style="text-align: left;">Neuen Key in der Web-UI (bzw. bei Proxy-Fallback in <code>realtime_server/.env</code>) eintragen und speichern.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>API_QUOTA</code></strong> <em>(HTTP 429)</em></td>
+<td style="text-align: left;">OpenAI-Guthaben erschöpft oder Rate-Limit erreicht</td>
+<td style="text-align: left;">Guthaben im OpenAI-Dashboard prüfen oder auf den lokalen KI-Server umschalten.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>LLM_UNREACHABLE</code></strong> <em>(z. B. <code>gaierror</code>)</em></td>
+<td style="text-align: left;">Lokaler KI-Server nicht erreichbar, <code>REALTIME_UPSTREAM_URL</code> fehlt/falsch oder Container-DNS auf Synology blockiert</td>
+<td style="text-align: left;">Prüfen, ob <code>REALTIME_UPSTREAM_URL=wss://api.openai.com/v1/realtime</code> in <code>.env</code> gesetzt ist, Container-Logs (<code>sudo docker logs vocat-realtime --tail 25</code>) ansehen und bei Synology das Docker-Subnetz (<code>172.16.0.0/12</code>) in der DSM-Firewall freigeben.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>WIFI_AUTH_FAIL</code> / <code>NO_NETWORK</code></strong></td>
+<td style="text-align: left;">Router nicht erreichbar oder WLAN-Passwort geändert</td>
+<td style="text-align: left;">Am Gerät von oben nach unten wischen → <strong><code>EINSTELLUNGEN</code></strong> → <strong><code>WIFI</code></strong> → nach unten scrollen → <strong><code>WLAN ZURÜCKSETZEN</code></strong> (2× tippen) und neu über <code>VoCat-Setup</code> verbinden.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>MEDIA_OPEN_ERR</code> / <code>MEDIA_OOM</code></strong></td>
+<td style="text-align: left;">UPnP-Track oder Radio-Stream nicht erreichbar, Format nicht unterstützt (z. B. <code>.wma</code>) oder zu wenig freier RAM</td>
+<td style="text-align: left;">Prüfen, ob der NAS-/UPnP-Server online ist und der Track im MP3- oder WAV-Format vorliegt; bei <code>MEDIA_OOM</code> aktuelle Firmware mit PSRAM-Media-Stack flashen.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>UPnP-Server wird nicht gefunden</strong></td>
+<td style="text-align: left;"><code>upnp-mcp</code>-Container läuft nicht im Host-Netzwerk oder Firewall blockiert SSDP (UDP <code>1900</code>) bzw. Port <code>8932</code></td>
+<td style="text-align: left;">Container <code>vocat-upnp-mcp</code> prüfen (<code>docker logs vocat-upnp-mcp</code>), sicherstellen dass <code>network_mode: host</code> aktiv ist und auf Synology Port <code>8932</code> fürs Docker-Subnetz erlauben.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>WakeWord („Hey, VoCat!“) reagiert nicht</strong></td>
+<td style="text-align: left;">Mikrofon ist am Display stummgeschaltet (rotes Mikro-Icon unten) oder WakeWord in Web-UI deaktiviert</td>
+<td style="text-align: left;">Unten auf das rote Mikrofon-Icon tippen (oder Kopf-Sensor ≥ 0,8 s halten), sodass es wieder aktiv ist; ggf. „Hey, VoCat!“ deutlich und ohne lange Pause sprechen.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-gerat-neu-starten-oder-wlan-zurucksetzen">3. Gerät neu starten oder WLAN zurücksetzen<a class="headerlink" href="#3-gerat-neu-starten-oder-wlan-zurucksetzen" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Neustart am Gerät:</strong> Von oben nach unten wischen → <strong><code>NEUSTART</code></strong> → <strong><code>NEUSTART</code></strong> bestätigen (oder in der Web-UI auf <strong>Reboot</strong> klicken).</li>
+<li><strong>WLAN zurücksetzen:</strong> Von oben nach unten wischen → <strong><code>EINSTELLUNGEN</code></strong> → <strong><code>WIFI</code></strong> → nach unten scrollen → <strong><code>WLAN ZURÜCKSETZEN</code></strong> zweimal antippen. VoCat löscht die WLAN-Daten und öffnet wieder den Setup-AP <strong><code>VoCat-Setup</code></strong>.</li>
+</ul>
+<hr />
+<h2 id="4-testen-im-qemu-hardware-emulator-ohne-echte-hardware">4. Testen im QEMU-Hardware-Emulator (ohne echte Hardware)<a class="headerlink" href="#4-testen-im-qemu-hardware-emulator-ohne-echte-hardware" title="Permanent link">&para;</a></h2>
+<p>Du kannst die echte ESP32-S3 Firmware jederzeit direkt auf deinem Linux-PC im <strong>ESP-VoCat QEMU-Emulator</strong> (inkl. rundem 360×360 Touch-Fenster, Mikrofon/Lautsprecher über PortAudio und Web-UI auf Port <code>8080</code>) testen:</p>
+<pre class="highlight"><code class="language-bash"># Firmware bauen (falls noch nicht geschehen)
+make fw-docker-build
+
+# CustomVoCat im QEMU GUI-Emulator starten
+make qemu-run-custom</code></pre>
+<ul>
+<li><strong>Web-UI im Emulator:</strong> <code>http://127.0.0.1:8080/</code></li>
+<li><strong>WakeWord &amp; Kopf-Sensor im Emulator:</strong> Unser eigenes <strong>„Hey, VoCat!“</strong>-Modell funktioniert auch direkt im QEMU-Emulator über das PC-Mikrofon – zusätzlich startet <strong>Touch Pad 1</strong> im Emulator-Fenster jederzeit sofort eine Sprachsession.</li>
+<li><strong>Wisch-Menü im Emulator:</strong> Mit der Maus im runden Display von oben nach unten ziehen.</li>
+</ul>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../web-ui-und-server/" class="btn btn-neutral float-left" title="Web-UI, KI-Server & Deployment"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+    
+      <span><a href="../web-ui-und-server/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+      <script src="../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>
