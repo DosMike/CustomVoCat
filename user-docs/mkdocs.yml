@@ -2,7 +2,7 @@ site_name: CustomVoCat Benutzerhandbuch
 site_description: Benutzerdokumentation für CustomVoCat auf Espressif ESP-VoCat v1.2 (Sprachassistent, UPnP/Radio, Timer, Akku & Lokaler KI-Server)
 site_author: CustomVoCat
 docs_dir: docs
-site_dir: site
+site_dir: ../docs
 
 theme:
   name: readthedocs
