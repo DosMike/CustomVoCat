@@ -177,7 +177,7 @@
     <ul class="current">
     <li class="toctree-l2"><a class="reference internal" href="#1-eingebaute-web-ui-httpip">1. Eingebaute Web-UI (http://&lt;IP&gt;/)</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#2-die-drei-ki-betriebsmodi-im-vergleich">2. Die drei KI-Betriebsmodi im Vergleich</a>
+    <li class="toctree-l2"><a class="reference internal" href="#2-die-vier-ki-betriebsmodi-im-vergleich">2. Die vier KI-Betriebsmodi im Vergleich</a>
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#3-lokalen-server-starten-entwicklungs-setup">3. Lokalen Server starten (Entwicklungs-Setup)</a>
     </li>
@@ -257,8 +257,8 @@
 <li><strong>Diagnose &amp; Betriebsprotokoll:</strong> Aktives Fehler-Banner und die letzten 32 System-/Netzwerk-/KI-Ereignisse.</li>
 </ul>
 <hr />
-<h2 id="2-die-drei-ki-betriebsmodi-im-vergleich">2. Die drei KI-Betriebsmodi im Vergleich<a class="headerlink" href="#2-die-drei-ki-betriebsmodi-im-vergleich" title="Permanent link">&para;</a></h2>
-<p>CustomVoCat unterstützt drei Betriebsarten – umstellbar direkt über die <strong>Realtime-URL</strong> in der Web-UI:</p>
+<h2 id="2-die-vier-ki-betriebsmodi-im-vergleich">2. Die vier KI-Betriebsmodi im Vergleich<a class="headerlink" href="#2-die-vier-ki-betriebsmodi-im-vergleich" title="Permanent link">&para;</a></h2>
+<p>CustomVoCat unterstützt vier Betriebsarten – umstellbar direkt über die <strong>Realtime-URL</strong> in der Web-UI:</p>
 <table>
 <thead>
 <tr>
@@ -273,16 +273,22 @@
 <td style="text-align: left;"><strong>1. OpenAI-Proxy (Empfohlen)</strong></td>
 <td style="text-align: left;"><code>ws://&lt;SERVER-IP&gt;:8765/v1/realtime/proxy</code></td>
 <td style="text-align: left;">Dein OpenAI Key (<code>sk-…</code>) <em>(oder in Server <code>.env</code>)</em></td>
-<td style="text-align: left;">Echte, extrem schnelle OpenAI-Stimme (<code>gpt-realtime-1.5</code>) <strong>plus alle lokalen LAN-Tools</strong> (UPnP/NAS, Radio, Bildersuche, Websuche, Playwright)</td>
+<td style="text-align: left;">Echte, extrem schnelle OpenAI-Stimme (<code>gpt-realtime-1.5</code>) <strong>plus alle lokalen LAN-Tools</strong> (UPnP/NAS, <code>yt-dlp</code>, Radio, Bildersuche, Websuche, Playwright)</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>2. Vollständig lokal</strong></td>
+<td style="text-align: left;"><strong>2. Google Gemini Live Adapter</strong></td>
+<td style="text-align: left;"><code>ws://&lt;SERVER-IP&gt;:8765/v1/realtime/gemini</code></td>
+<td style="text-align: left;">Dein Google Gemini Key (<code>AIza…</code>) <em>(oder <code>GEMINI_API_KEY</code> in <code>.env</code>)</em></td>
+<td style="text-align: left;">Native Google Gemini Live Stimme (<code>Aoede</code>, <code>Kore</code>, <code>Puck</code>, …) per OpenAI-kompatiblem WebSocket-Adapter <strong>plus alle lokalen LAN-Tools</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>3. Vollständig lokal</strong></td>
 <td style="text-align: left;"><code>ws://&lt;SERVER-IP&gt;:8765/v1/realtime</code></td>
 <td style="text-align: left;">leer <em>(oder <code>VOCAT_SERVER_API_KEY</code>)</em></td>
 <td style="text-align: left;">100 % privat ohne Cloud: Whisper STT + lokales LLM (LM Studio, Ollama oder gebündeltes <code>llama.cpp</code>) + Piper TTS</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>3. OpenAI Cloud direkt</strong></td>
+<td style="text-align: left;"><strong>4. OpenAI Cloud direkt</strong></td>
 <td style="text-align: left;"><em>(leer lassen)</em> oder <code>wss://api.openai.com/v1/realtime</code></td>
 <td style="text-align: left;">Dein OpenAI Key (<code>sk-…</code>)</td>
 <td style="text-align: left;">Kein eigener Server nötig; nutzt alle Geräte-Tools (Timer, Status, Lautstärke, Medien-URL), aber keine lokalen LAN-MCPs</td>
@@ -381,7 +387,7 @@ Wenn du auf dem NAS zusätzlich <strong>Headless-Playwright</strong> für Websei
 <tr>
 <td style="text-align: left;"><code>REALTIME_UPSTREAM_URL</code></td>
 <td style="text-align: left;"><em>(leer)</em></td>
-<td style="text-align: left;">Für Synology/OpenAI-Proxy auf <code>wss://api.openai.com/v1/realtime</code> setzen (dann funktionieren <code>/v1/realtime/proxy</code> <strong>und</strong> <code>/v1/realtime</code> als Proxy)</td>
+<td style="text-align: left;">Für OpenAI-Proxy <code>wss://api.openai.com/v1/realtime</code> oder für Gemini Live <code>gemini</code> setzen (routet dann auch <code>/v1/realtime</code> direkt weiter)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>OPENAI_API_KEY</code></td>
@@ -389,9 +395,24 @@ Wenn du auf dem NAS zusätzlich <strong>Headless-Playwright</strong> für Websei
 <td style="text-align: left;">Optionaler Fallback-Key für den OpenAI-Proxy (falls nicht in der VoCat Web-UI eingetragen)</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>GEMINI_API_KEY</code></td>
+<td style="text-align: left;"><em>(leer)</em></td>
+<td style="text-align: left;">Google AI Studio API-Key (<code>AIza…</code>) für <code>/v1/realtime/gemini</code> (alternativ direkt in der VoCat Web-UI eintragbar)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GEMINI_LIVE_MODEL</code></td>
+<td style="text-align: left;"><code>gemini-2.5-flash-native-audio-preview-12-2025</code></td>
+<td style="text-align: left;">Standardmodell für Gemini Live (wird automatisch genutzt, falls in VoCat noch <code>gpt-…</code> steht)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GEMINI_LIVE_VOICE</code></td>
+<td style="text-align: left;"><code>Aoede</code></td>
+<td style="text-align: left;">Standardstimme für Gemini Live (<code>Aoede</code>, <code>Kore</code>, <code>Puck</code>, <code>Charon</code>, <code>Fenrir</code>, <code>Leda</code>, <code>Orus</code>, <code>Zephyr</code>)</td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>SKIP_LOCAL_SPEECH</code></td>
 <td style="text-align: left;"><code>false</code></td>
-<td style="text-align: left;">Auf <code>true</code> setzen, wenn <strong>nur</strong> der OpenAI-Proxy genutzt wird (spart RAM, lädt kein Whisper/Piper)</td>
+<td style="text-align: left;">Auf <code>true</code> setzen, wenn <strong>nur</strong> OpenAI-Proxy / Gemini-Adapter genutzt werden (spart RAM, lädt kein Whisper/Piper)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>LLM_BASE_URL</code></td>

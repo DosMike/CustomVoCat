@@ -13,15 +13,16 @@ Jeder CustomVoCat hostet seine eigene Web-Oberfläche direkt auf dem ESP32-S3 (e
 
 ---
 
-## 2. Die drei KI-Betriebsmodi im Vergleich
+## 2. Die vier KI-Betriebsmodi im Vergleich
 
-CustomVoCat unterstützt drei Betriebsarten – umstellbar direkt über die **Realtime-URL** in der Web-UI:
+CustomVoCat unterstützt vier Betriebsarten – umstellbar direkt über die **Realtime-URL** in der Web-UI:
 
 | Modus | Realtime-URL in VoCat Web-UI | API-Key in Web-UI | Vorteile |
 | :--- | :--- | :--- | :--- |
-| **1. OpenAI-Proxy (Empfohlen)** | `ws://<SERVER-IP>:8765/v1/realtime/proxy` | Dein OpenAI Key (`sk-…`) *(oder in Server `.env`)* | Echte, extrem schnelle OpenAI-Stimme (`gpt-realtime-1.5`) **plus alle lokalen LAN-Tools** (UPnP/NAS, Radio, Bildersuche, Websuche, Playwright) |
-| **2. Vollständig lokal** | `ws://<SERVER-IP>:8765/v1/realtime` | leer *(oder `VOCAT_SERVER_API_KEY`)* | 100 % privat ohne Cloud: Whisper STT + lokales LLM (LM Studio, Ollama oder gebündeltes `llama.cpp`) + Piper TTS |
-| **3. OpenAI Cloud direkt** | *(leer lassen)* oder `wss://api.openai.com/v1/realtime` | Dein OpenAI Key (`sk-…`) | Kein eigener Server nötig; nutzt alle Geräte-Tools (Timer, Status, Lautstärke, Medien-URL), aber keine lokalen LAN-MCPs |
+| **1. OpenAI-Proxy (Empfohlen)** | `ws://<SERVER-IP>:8765/v1/realtime/proxy` | Dein OpenAI Key (`sk-…`) *(oder in Server `.env`)* | Echte, extrem schnelle OpenAI-Stimme (`gpt-realtime-1.5`) **plus alle lokalen LAN-Tools** (UPnP/NAS, `yt-dlp`, Radio, Bildersuche, Websuche, Playwright) |
+| **2. Google Gemini Live Adapter** | `ws://<SERVER-IP>:8765/v1/realtime/gemini` | Dein Google Gemini Key (`AIza…`) *(oder `GEMINI_API_KEY` in `.env`)* | Native Google Gemini Live Stimme (`Aoede`, `Kore`, `Puck`, …) per OpenAI-kompatiblem WebSocket-Adapter **plus alle lokalen LAN-Tools** |
+| **3. Vollständig lokal** | `ws://<SERVER-IP>:8765/v1/realtime` | leer *(oder `VOCAT_SERVER_API_KEY`)* | 100 % privat ohne Cloud: Whisper STT + lokales LLM (LM Studio, Ollama oder gebündeltes `llama.cpp`) + Piper TTS |
+| **4. OpenAI Cloud direkt** | *(leer lassen)* oder `wss://api.openai.com/v1/realtime` | Dein OpenAI Key (`sk-…`) | Kein eigener Server nötig; nutzt alle Geräte-Tools (Timer, Status, Lautstärke, Medien-URL), aber keine lokalen LAN-MCPs |
 
 ---
 
@@ -104,9 +105,12 @@ Das Skript baut und exportiert alle benötigten Docker-Images (`customvocat-serv
 
 | Variable | Standard | Beschreibung |
 | :--- | :--- | :--- |
-| `REALTIME_UPSTREAM_URL` | *(leer)* | Für Synology/OpenAI-Proxy auf `wss://api.openai.com/v1/realtime` setzen (dann funktionieren `/v1/realtime/proxy` **und** `/v1/realtime` als Proxy) |
+| `REALTIME_UPSTREAM_URL` | *(leer)* | Für OpenAI-Proxy `wss://api.openai.com/v1/realtime` oder für Gemini Live `gemini` setzen (routet dann auch `/v1/realtime` direkt weiter) |
 | `OPENAI_API_KEY` | *(leer)* | Optionaler Fallback-Key für den OpenAI-Proxy (falls nicht in der VoCat Web-UI eingetragen) |
-| `SKIP_LOCAL_SPEECH` | `false` | Auf `true` setzen, wenn **nur** der OpenAI-Proxy genutzt wird (spart RAM, lädt kein Whisper/Piper) |
+| `GEMINI_API_KEY` | *(leer)* | Google AI Studio API-Key (`AIza…`) für `/v1/realtime/gemini` (alternativ direkt in der VoCat Web-UI eintragbar) |
+| `GEMINI_LIVE_MODEL` | `gemini-2.5-flash-native-audio-preview-12-2025` | Standardmodell für Gemini Live (wird automatisch genutzt, falls in VoCat noch `gpt-…` steht) |
+| `GEMINI_LIVE_VOICE` | `Aoede` | Standardstimme für Gemini Live (`Aoede`, `Kore`, `Puck`, `Charon`, `Fenrir`, `Leda`, `Orus`, `Zephyr`) |
+| `SKIP_LOCAL_SPEECH` | `false` | Auf `true` setzen, wenn **nur** OpenAI-Proxy / Gemini-Adapter genutzt werden (spart RAM, lädt kein Whisper/Piper) |
 | `LLM_BASE_URL` | `http://host.docker.internal:1234/v1` | OpenAI-kompatible Chat-API im lokalen Modus (LM Studio `:1234/v1`, Ollama `:11434/v1`, OpenAI oder `llama-server`) |
 | `LLM_MODEL` | `auto` | Bei `auto` erkennt der Server automatisch das geladene Modell über `/v1/models` |
 | `LLM_DISABLE_THINKING` | `true` | Schaltet Qwen3/3.5 Thinking-Blöcke ab für kurze Sprachantwort-Latenzen |

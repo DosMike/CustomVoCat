@@ -31,6 +31,7 @@ RUN mkdir -p /opt/voices && \
 WORKDIR /app
 COPY mcp_host.py /app/mcp_host.py
 COPY yt_audio.py /app/yt_audio.py
+COPY gemini_live_adapter.py /app/gemini_live_adapter.py
 COPY server.py /app/server.py
 COPY upnp_mcp_server.py /app/upnp_mcp_server.py
 COPY mcp_servers.json /app/mcp_servers.json

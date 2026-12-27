@@ -32,6 +32,11 @@ from fastapi import FastAPI, HTTPException, Response, WebSocket, WebSocketDiscon
 from fastapi.responses import FileResponse, StreamingResponse
 from faster_whisper import WhisperModel
 from faster_whisper.vad import get_vad_model
+from gemini_live_adapter import (
+    GEMINI_LIVE_MODEL,
+    GEMINI_LIVE_VOICE,
+    handle_gemini_live_proxy,
+)
 from mcp_host import MCPHostManager
 from PIL import Image, ImageOps
 from piper.voice import PiperVoice
@@ -239,8 +244,11 @@ async def health() -> dict[str, Any]:
             pass
     return {
         "ok": True if SKIP_LOCAL_SPEECH else (whisper_model is not None and piper_voice is not None),
-        "mode": "proxy" if REALTIME_UPSTREAM_URL else "local",
+        "mode": "gemini" if ("gemini" in REALTIME_UPSTREAM_URL.lower() or "generativelanguage.googleapis.com" in REALTIME_UPSTREAM_URL.lower()) else ("proxy" if REALTIME_UPSTREAM_URL else "local"),
         "proxy_endpoint": "/v1/realtime/proxy",
+        "gemini_endpoint": "/v1/realtime/gemini",
+        "gemini_model": GEMINI_LIVE_MODEL,
+        "gemini_voice": GEMINI_LIVE_VOICE,
         "upstream_url": REALTIME_UPSTREAM_URL or "wss://api.openai.com/v1/realtime",
         "whisper": None if SKIP_LOCAL_SPEECH else WHISPER_MODEL_NAME,
         "whisper_language": WHISPER_LANGUAGE or "auto",
@@ -1424,10 +1432,51 @@ async def realtime_proxy_ws(ws: WebSocket, model: str = "") -> None:
     await _handle_realtime_proxy(ws, model=model, upstream_base=REALTIME_UPSTREAM_URL or "wss://api.openai.com/v1/realtime")
 
 
+@app.websocket("/v1/realtime/gemini")
+async def realtime_gemini_ws(ws: WebSocket, model: str = "") -> None:
+    await ws.accept()
+    if VOCAT_SERVER_API_KEY:
+        auth = ws.headers.get("authorization", "")
+        if auth != f"Bearer {VOCAT_SERVER_API_KEY}":
+            await ws.send_text(json.dumps({
+                "type": "error",
+                "error": {"code": "invalid_api_key", "message": "API-Key ungültig (VOCAT_SERVER_API_KEY)."},
+            }, ensure_ascii=False))
+            await ws.close(code=1008)
+            return
+    await handle_gemini_live_proxy(
+        ws,
+        requested_model=model,
+        mcp_host=mcp_host,
+        mcp_tools_provider=_mcp_tools_for_realtime_api,
+        mcp_tool_guidance_prompt=MCP_TOOL_GUIDANCE_PROMPT,
+        enrich_upnp_media_args=_enrich_upnp_media_args,
+        rewrite_media_args_for_yt_proxy=_rewrite_media_args_for_yt_proxy,
+        rewrite_image_args_for_proxy=_rewrite_image_args_for_proxy,
+        vocat_server_api_key=VOCAT_SERVER_API_KEY,
+    )
+
+
 @app.websocket("/v1/realtime")
 async def realtime_ws(ws: WebSocket, model: str = "") -> None:
     await ws.accept()
     if REALTIME_UPSTREAM_URL:
+        low_up = REALTIME_UPSTREAM_URL.lower()
+        if "generativelanguage.googleapis.com" in low_up or low_up in ("gemini", "gemini-live"):
+            custom_ep = REALTIME_UPSTREAM_URL if REALTIME_UPSTREAM_URL.startswith(("ws://", "wss://")) else ""
+            await handle_gemini_live_proxy(
+                ws,
+                requested_model=model,
+                mcp_host=mcp_host,
+                mcp_tools_provider=_mcp_tools_for_realtime_api,
+                mcp_tool_guidance_prompt=MCP_TOOL_GUIDANCE_PROMPT,
+                enrich_upnp_media_args=_enrich_upnp_media_args,
+                rewrite_media_args_for_yt_proxy=_rewrite_media_args_for_yt_proxy,
+                rewrite_image_args_for_proxy=_rewrite_image_args_for_proxy,
+                vocat_server_api_key=VOCAT_SERVER_API_KEY,
+                upstream_endpoint=custom_ep,
+            )
+            return
         await _handle_realtime_proxy(ws, model=model, upstream_base=REALTIME_UPSTREAM_URL)
         return
     if VOCAT_SERVER_API_KEY:
