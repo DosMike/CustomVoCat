@@ -9,6 +9,7 @@
 #include "bsp/esp_vocat.h"
 #include "bsp/display.h"
 #include "bsp/touch.h"
+#include "driver/touch_sens.h"
 #include "esp_codec_dev.h"
 #include "esp_heap_caps.h"
 #include "esp_lcd_panel_io.h"
@@ -19,6 +20,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
+#include "vocat_diag.h"
 
 static const char *TAG = "hal_vocat";
 
@@ -45,9 +47,71 @@ static bool IRAM_ATTR lcd_on_color_trans_done(esp_lcd_panel_io_handle_t panel_io
     return woken == pdTRUE;
 }
 
-/* Touch & Buttons */
+/* Touch & Capacitive Head Pads (CH6 & CH7) */
 static esp_lcd_touch_handle_t s_touch = NULL;
-static button_handle_t        s_buttons[BSP_BUTTON_NUM] = {0};
+static touch_sensor_handle_t  s_touch_sens = NULL;
+static touch_channel_handle_t s_pad_ch[2] = { NULL, NULL };
+static float                  s_pad_base[2] = { 0.0f, 0.0f };
+static bool                   s_pad_state[2] = { false, false };
+static uint32_t               s_pad_press_since_ms[2] = { 0, 0 };
+
+static esp_err_t init_capacitive_head_pads(void)
+{
+    /* Direct ESP32-S3 Touch Sensor V2 init with slow environmental baseline & hysteresis.
+     * Avoids espressif/esp_vocat bsp_button.c's 5 ms baseline-chasing bug where slow finger
+     * capacitance ramps get absorbed into last_val before crossing threshold. */
+    touch_sensor_sample_config_t sample_cfgs[] = {
+        TOUCH_SENSOR_V2_DEFAULT_SAMPLE_CONFIG(500, TOUCH_VOLT_LIM_L_0V5, TOUCH_VOLT_LIM_H_2V2),
+    };
+    touch_sensor_config_t sens_cfg = TOUCH_SENSOR_DEFAULT_BASIC_CONFIG(1, sample_cfgs);
+    esp_err_t err = touch_sensor_new_controller(&sens_cfg, &s_touch_sens);
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "Touch sensor controller init failed: %s", esp_err_to_name(err));
+        return err;
+    }
+
+    touch_channel_config_t chan_cfg = {
+        .active_thresh = {2000},
+        .charge_speed = TOUCH_CHARGE_SPEED_7,
+        .init_charge_volt = TOUCH_INIT_CHARGE_VOLT_DEFAULT,
+    };
+    const int ch_ids[2] = { BSP_BUTTON_1_CH, BSP_BUTTON_2_CH };
+    for (int i = 0; i < 2; ++i) {
+        err = touch_sensor_new_channel(s_touch_sens, ch_ids[i], &chan_cfg, &s_pad_ch[i]);
+        if (err != ESP_OK) {
+            ESP_LOGW(TAG, "Touch channel CH%d init failed: %s", ch_ids[i], esp_err_to_name(err));
+            return err;
+        }
+    }
+
+    touch_sensor_filter_config_t filter_cfg = TOUCH_SENSOR_DEFAULT_FILTER_CONFIG();
+    touch_sensor_config_filter(s_touch_sens, &filter_cfg);
+
+    err = touch_sensor_enable(s_touch_sens);
+    if (err != ESP_OK) return err;
+
+    /* Settle filter with several oneshot scans before recording initial baseline */
+    for (int k = 0; k < 5; ++k) {
+        touch_sensor_trigger_oneshot_scanning(s_touch_sens, 500);
+    }
+    for (int i = 0; i < 2; ++i) {
+        uint32_t data[1] = {0};
+        if (touch_channel_read_data(s_pad_ch[i], TOUCH_CHAN_DATA_TYPE_SMOOTH, data) == ESP_OK && data[0] > 0) {
+            s_pad_base[i] = (float)data[0];
+        }
+    }
+
+    err = touch_sensor_start_continuous_scanning(s_touch_sens);
+    if (err != ESP_OK) return err;
+
+    ESP_LOGI(TAG, "Capacitive head pads ready (CH%d base=%.0f, CH%d base=%.0f)",
+             ch_ids[0], s_pad_base[0], ch_ids[1], s_pad_base[1]);
+    char tmsg[80];
+    snprintf(tmsg, sizeof(tmsg), "Kopf-Touch bereit (CH%d=%.0f, CH%d=%.0f)",
+             ch_ids[0], s_pad_base[0], ch_ids[1], s_pad_base[1]);
+    vocat_diag_log(VOCAT_DIAG_INFO, "TOUCH", "PADS_READY", tmsg);
+    return ESP_OK;
+}
 
 /* LED */
 static led_indicator_handle_t s_leds[BSP_LED_NUM] = {0};
@@ -98,9 +162,10 @@ esp_err_t vocat_platform_init(void)
     /* 3. Init CST816S Touchscreen (also initializes shared I2C bus) */
     ESP_ERROR_CHECK(bsp_touch_new(NULL, &s_touch));
 
-    /* 4. Init Capacitive Housing Touch Pads (CH6 & CH7) */
-    int btn_cnt = 0;
-    ESP_ERROR_CHECK(bsp_iot_button_create(s_buttons, &btn_cnt, BSP_BUTTON_NUM));
+    /* 4. Init Capacitive Housing Touch Pads (CH6 & CH7) with proper hysteresis & frozen-on-approach baseline */
+    if (init_capacitive_head_pads() != ESP_OK) {
+        ESP_LOGW(TAG, "Continuing without capacitive head touch pads");
+    }
 
     /* 5. Init MicBoard Green Status LED (GPIO43) */
     int led_cnt = 0;
@@ -197,10 +262,49 @@ bool vocat_hal_touch_read(vocat_touch_point_t *out)
 
 bool vocat_hal_pad_is_pressed(vocat_pad_id_t pad)
 {
-    if ((unsigned)pad >= BSP_BUTTON_NUM || s_buttons[pad] == NULL) {
+    int idx = (int)pad;
+    if (idx < 0 || idx >= 2 || s_pad_ch[idx] == NULL) {
         return false;
     }
-    return iot_button_get_key_level(s_buttons[pad]) != 0;
+
+    uint32_t data[1] = {0};
+    if (touch_channel_read_data(s_pad_ch[idx], TOUCH_CHAN_DATA_TYPE_SMOOTH, data) != ESP_OK || data[0] == 0) {
+        return s_pad_state[idx];
+    }
+
+    float val = (float)data[0];
+    if (s_pad_base[idx] < 1.0f) {
+        s_pad_base[idx] = val;
+        return false;
+    }
+
+    /* On ESP32-S3 Touch Sensor V2, finger capacitance increases count above baseline */
+    float ratio = (val - s_pad_base[idx]) / s_pad_base[idx];
+    uint32_t now = (uint32_t)(esp_timer_get_time() / 1000ULL);
+
+    if (!s_pad_state[idx]) {
+        if (ratio >= 0.015f) {
+            /* +1.5% rise above baseline -> finger detected! */
+            s_pad_state[idx] = true;
+            s_pad_press_since_ms[idx] = now;
+            ESP_LOGI(TAG, "Head pad %d DOWN (val=%.0f, base=%.0f, +%.2f%%)",
+                     idx, val, s_pad_base[idx], ratio * 100.0f);
+        } else if (ratio < 0.006f) {
+            /* Only adapt baseline slowly when clearly untouched (never chase an approaching finger!) */
+            s_pad_base[idx] = s_pad_base[idx] * 0.995f + val * 0.005f;
+        }
+    } else {
+        if (ratio <= 0.008f) {
+            /* Clean Schmitt-trigger release hysteresis */
+            s_pad_state[idx] = false;
+        } else if ((now - s_pad_press_since_ms[idx]) > 15000U) {
+            /* Stuck-touch safety (e.g. booted while held): re-baseline after 15 s */
+            s_pad_base[idx] = val;
+            s_pad_state[idx] = false;
+            ESP_LOGW(TAG, "Head pad %d re-baselined after 15s hold (base=%.0f)", idx, val);
+        }
+    }
+    return s_pad_state[idx];
 }
 
 bool vocat_hal_audio_init(const vocat_audio_config_t *cfg)

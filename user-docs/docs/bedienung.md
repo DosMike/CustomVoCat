@@ -40,7 +40,7 @@ Das Begleiter-Gesicht zeigt dir jederzeit über Farbe und Mimik, was VoCat gerad
 
 - Das kleine **Mikrofon-Icon** am unteren Rand ist dauerhaft erreichbar.
 - **Im Standby (rot durchgestrichen):** Das WakeWord („Hey, VoCat!“) wird temporär ignoriert – ideal, wenn im Raum viel gesprochen wird oder VoCat nicht versehentlich aufwachen soll.
-- **Während einer Sprachsession:** Solange das Mikro stummgeschaltet ist, sendet VoCat saubere Stille (`0`) an den Server. So kannst du in lauten Umgebungen kurz „muten“, damit die Spracherkennung (VAD) deinen Satz sauber abschließt und die KI antworten kann.
+- **Während einer Sprachsession:** Solange das Mikro stummgeschaltet ist, sendet VoCat saubere Stille (`0`) an den Server. So kannst du in lauten Umgebungen kurz „muten“, damit die Spracherkennung (VAD) deinen Satz sauber abschließt und die KI antworten kann. Dabei zeigt das durchgestrichene Mikrofon-Icon unten den Stumm-Status klar an, ohne die Gesichtsfarbe oder den Statustext (`Listening…`, `Thinking…`, `Speaking…`) zu überschreiben.
 
 ### Automatischer Ruhemodus & Aufwecken
 
@@ -103,7 +103,7 @@ Das Hauptmenü bietet **vier Top-Level-Karten**:
 
 ## 3. Kopf-Touchsensor (Gehäuse-Tasten)
 
-Die beiden kapazitiven Sensoren unter dem oberen Gehäuse (CH6 & CH7) liegen konstruktionsbedingt sehr nah beieinander. CustomVoCat fasst sie deshalb zu **einem einzigen, entprellten Kopf-Sensor** (350 ms Cooldown) zusammen – du musst also nie genau eine bestimmte Stelle treffen:
+Die beiden kapazitiven Sensoren unter dem oberen Gehäuse (CH6 & CH7) liegen konstruktionsbedingt sehr nah beieinander. CustomVoCat nutzt dafür direkt den nativen ESP32-S3-Touch-V2-Treiber mit langsamer Umgebungs-Baseline (friert bei Finger-Annäherung ein) plus Schmitt-Trigger-Hysterese und fasst beide Pads zu **einem einzigen, entprellten Kopf-Sensor** (350 ms Cooldown) zusammen – du musst also nie genau eine bestimmte Stelle treffen:
 
 | Geste | Kontext | Aktion |
 | :--- | :--- | :--- |

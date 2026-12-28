@@ -6,7 +6,7 @@ Jeder CustomVoCat hostet seine eigene Web-Oberfläche direkt auf dem ESP32-S3 (e
 
 - **System Status:** IP, WLAN-Signal (RSSI), Akku-Status, Medienplayer, freier RAM/PSRAM, UPnP-UUID.
 - **WLAN & Gerät:** WLAN-Scan, Live-Verbindungstest vor dem Speichern, Gerätename, Lautstärke, Display-Helligkeit, WakeWord an/aus, Ruhemodus (`clock` / `off` / `never`).
-- **KI / Realtime Endpoint:** WebSocket-URL, Modellname, Stimme, API-Key (maskiert) und **Systemprompt (bis 1023 Zeichen)** inkl. Live-Zeichenzähler sowie WakeWord-Schalter (**„Hey, VoCat!“**).
+- **KI / Realtime Endpoint:** Provider-Auswahl (**OpenAI Realtime**, **Google Gemini Live** oder **Lokal**) mit vorgefilterten Modell- & Stimm-Dropdowns, **`[x] Manuell`**-Umschalter für Freitexteingabe, Live-Validierung (warnt bei unpassender URL / Key-Präfix / Modell), WebSocket-URL, maskiertem API-Key und **Systemprompt (bis 1023 Zeichen)** inkl. Live-Zeichenzähler sowie WakeWord-Schalter (**„Hey, VoCat!“**).
 - **Zeitzone & Timer:** Browser-Zeitzone übernehmen, Timer/Wecker erstellen & löschen, Alarm stoppen, eigene Alarm-Audio-URL.
 - **Bild anzeigen:** Bild-URL oder direkte Datei-Übertragung ans runde Display.
 - **Diagnose & Betriebsprotokoll:** Aktives Fehler-Banner und die letzten 32 System-/Netzwerk-/KI-Ereignisse.

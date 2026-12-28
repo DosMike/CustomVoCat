@@ -33,6 +33,7 @@ idf_component_register(
         spiffs
         esp_lcd
         esp_lcd_touch
+        esp_driver_touch_sens
         esp_timer
         lwip
 )

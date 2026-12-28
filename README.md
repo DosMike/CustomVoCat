@@ -6,19 +6,20 @@ Eigenständige Open-Source-Firmware, Hardware-Level **QEMU-Emulator**, eigenes *
 
 ## Hauptfunktionen
 
-- **Eigenes lokales WakeWord („Hey, VoCat!“):** Selbst trainiertes, 18,6 KB kompaktes Int8-DS-CNN-Modell direkt auf dem ESP32-S3 (auch in QEMU aktiv, reproduzierbare Trainingspipeline in `wakeword_trainer/`) + kapazitiver Kopf-Touchsensor (kurz tippen = Sprache, lang halten = Stopp).
-- **Full-Duplex Sprachassistent & Barge-In:** OpenAI Realtime API (`ws://` / `wss://`, 24 kHz PCM16) direkt, über den **OpenAI-Realtime-Proxy** (native OpenAI-Stimme + alle lokalen LAN-MCPs) oder **100 % lokal** ohne Cloud (`Qwen3.5` / LM Studio / Ollama + `faster-whisper` + `Piper TTS`). Echokompensation (ESP-SR AEC) erlaubt jederzeitiges Dazwischenreden; `end_session` beendet Gespräche nach Medienstart sauber.
+- **Eigenes lokales WakeWord („Hey, VoCat!“):** Selbst trainiertes, 18,6 KB kompaktes Int8-DS-CNN-Modell direkt auf dem ESP32-S3 (auch in QEMU aktiv, reproduzierbare Trainingspipeline in `wakeword_trainer/`) + zuverlässiger kapazitiver Kopf-Touchsensor (direkter ESP32-S3-Touch-V2-Treiber mit Hysterese: kurz tippen = Sprache, lang halten = Stopp/Stumm).
+- **Full-Duplex Sprachassistent & Barge-In:** OpenAI Realtime API (`ws://` / `wss://`, 24 kHz PCM16) direkt, über den **OpenAI-Realtime-Proxy** (`/v1/realtime/proxy`), den **Google Gemini Live Adapter** (`/v1/realtime/gemini`) oder **100 % lokal** ohne Cloud (`Qwen3.5` / LM Studio / Ollama + `faster-whisper` + `Piper TTS`). Echokompensation (ESP-SR Full-Duplex AEC + Peak-Hold-Referenz) erlaubt Dazwischenreden ohne Selbst-Auslösung; `end_session` beendet Gespräche nach Medienstart sauber.
 - **Medien, UPnP/DLNA, Internetradio & `yt-dlp`-Audio:** Natives MP3- & WAV-Streaming, lokale UPnP/DLNA-Suche mit automatischer Ordner-Playlist, Internetradio (`radio_search`), **YouTube/SoundCloud/ARD Audiothek** per `yt_search_audio` + `/yt-audio` MP3-Stream (Cache automatisch nach max. 24 h gelöscht), Touch-Steuerleiste mit **Lauftext (Marquee)** für lange Titel sowie eigener UPnP-MediaRenderer.
 - **Rundes 360×360 Touch-UI:** Animiertes Begleiter-Gesicht mit Einschlaf-Animation & gedimmter Uhr, deutscher Zeichensatz (`Ä Ö Ü ß °`), Bildanzeige per Sprache (`image_search` + `/image-proxy`), dauerhaft erreichbare Mikrofon-Stumm-Taste und Wisch-Menü (`EINSTELLUNGEN`, `TIMER`, `AKKU`, `NEUSTART`).
 - **Timer, Wecker & Akku (BQ27220):** Bis zu 3 persistente Timer/Wecker (auch wiederkehrend `daily` / `weekdays`, ansteigender Piepton oder UPnP-/Radio-Weckton, KI-Wakeup) sowie Ladestand in % & Restlaufzeit inkl. roter `< 20 %`-Warnung.
-- **Web-UI & MCP-Erweiterbarkeit:** Eingebaute Weboberfläche (`http://<ip>/`) inkl. sicherem Setup-AP mit QR-Code & WLAN-Verbindungstest, 1023-Zeichen-Systemprompt, Geräte-MCP (`POST /mcp`) sowie erweiterbarem Server-MCP-Host (`upnp_media`, `searmcp`/SearXNG, optionales `playwright`-Profil).
+- **Web-UI & MCP-Erweiterbarkeit:** Eingebaute Weboberfläche (`http://<ip>/`) inkl. sicherem Setup-AP mit QR-Code & WLAN-Verbindungstest, Provider-Dropdown (**OpenAI / Gemini Live / Lokal**) mit vorgefilterten Modell-/Stimm-Presets, `[x] Manuell`-Freitext & Live-Validierung, 1023-Zeichen-Systemprompt, Geräte-MCP (`POST /mcp`) sowie erweiterbarem Server-MCP-Host (`upnp_media`, `yt-dlp`, `searmcp`/SearXNG, optionales `playwright`-Profil).
+- **Aktualisieren ohne Datenverlust:** Schritt-für-Schritt-Anleitung für Firmware-, NAS-, `yt-dlp`- & Doku-Updates unter [user-docs/docs/updates.md](user-docs/docs/updates.md).
 
 ## Projektstruktur
 
 ```text
 CustomVoCat/
 ├── firmware/                  # ESP-IDF (>= 5.5) Firmware für ESP-VoCat v1.2 (ESP32-S3)
-├── realtime_server/           # Lokaler Realtime-Server, OpenAI-Proxy, UPnP/yt-dlp-MCP & Docker-Release-Bundle
+├── realtime_server/           # Lokaler Realtime-Server, OpenAI-Proxy, Gemini-Live-Adapter, UPnP/yt-dlp-MCP & Bundle
 │   └── searmcp/               # Eingebetteter SearMCP Web-Suche/Research-MCP-Server (für SearXNG)
 ├── wakeword_trainer/          # PyTorch-Trainingspipeline & Int8-C-Exporter für „Hey, VoCat!“
 ├── user-docs/                 # MkDocs-Quellen (ReadTheDocs-Theme) für das Benutzerhandbuch

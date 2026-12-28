@@ -205,6 +205,32 @@
                 </li>
               </ul>
               <ul>
+                <li class="toctree-l1"><a class="reference internal" href="updates/">Aktualisieren & Updates</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="updates/#kurzubersicht-was-muss-wann-aktualisiert-werden">Kurzübersicht: Was muss wann aktualisiert werden?</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="updates/#1-repository-auf-den-neuesten-stand-bringen">1. Repository auf den neuesten Stand bringen</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="updates/#2-esp-vocat-firmware-aktualisieren-per-usb">2. ESP-VoCat Firmware aktualisieren (per USB)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="updates/#3-server-auf-synology-nas-oder-zweitrechner-aktualisieren">3. Server auf Synology NAS oder Zweitrechner aktualisieren</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="updates/#variante-a-schnelles-update-nur-customvocat-server-empfohlen-im-alltag">Variante A: Schnelles Update (nur customvocat-server, empfohlen im Alltag)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="updates/#variante-b-komplettes-offline-bundle-aktualisieren-inkl-searmcp-searxng">Variante B: Komplettes Offline-Bundle aktualisieren (inkl. searmcp &amp; searxng)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="updates/#yt-dlp-auf-den-neuesten-stand-bringen-bei-youtube-anderungen">yt-dlp auf den neuesten Stand bringen (bei YouTube-Änderungen)</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="updates/#4-lokalen-entwicklungs-stack-aktualisieren-pc-laptop">4. Lokalen Entwicklungs-Stack aktualisieren (PC / Laptop)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="updates/#5-emulator-wakeword-modell-benutzerhandbuch-aktualisieren">5. Emulator, WakeWord-Modell &amp; Benutzerhandbuch aktualisieren</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
                 <li class="toctree-l1"><a class="reference internal" href="fehlerbehebung/">Diagnose, Fehlerbehebung & Emulator</a>
     <ul>
     <li class="toctree-l2"><a class="reference internal" href="fehlerbehebung/#1-fehler-am-display-in-der-web-ui-prufen">1. Fehler am Display &amp; in der Web-UI prüfen</a>
@@ -265,7 +291,7 @@
 </figure>
 </div>
 <h2 id="was-kann-customvocat">Was kann CustomVoCat?<a class="headerlink" href="#was-kann-customvocat" title="Permanent link">&para;</a></h2>
-<p>CustomVoCat verwandelt die ESP-VoCat v1.2 Hardware in einen vielseitigen, voll kontrollierbaren Sprachassistenten, Wecker und Medienplayer – wahlweise mit der <strong>OpenAI Realtime API</strong>, über den <strong>lokalen OpenAI-Proxy mit LAN-Tools</strong> oder <strong>komplett lokal</strong> ohne Cloud.</p>
+<p>CustomVoCat verwandelt die ESP-VoCat v1.2 Hardware in einen vielseitigen, voll kontrollierbaren Sprachassistenten, Wecker und Medienplayer – wahlweise mit der <strong>OpenAI Realtime API</strong>, über den <strong>lokalen OpenAI-Proxy</strong>, per <strong>Google Gemini Live Adapter</strong> (mit allen LAN-Tools) oder <strong>komplett lokal</strong> ohne Cloud.</p>
 <table>
 <thead>
 <tr>
@@ -276,11 +302,11 @@
 <tbody>
 <tr>
 <td style="text-align: left;"><strong>Sprachassistent</strong></td>
-<td style="text-align: left;">Eigenes lokales WakeWord (<strong>„Hey, VoCat!“</strong>, selbst trainiertes Int8-DS-CNN-Modell), Full-Duplex <strong>Dazwischenreden (Barge-In)</strong> mit ESP-SR Echo-Cancellation (AEC), aktives Beenden durch das LLM (<code>end_session</code>), 30 s Inaktivitäts-Timeout, bis zu <strong>1023 Zeichen Systemprompt</strong></td>
+<td style="text-align: left;">Eigenes lokales WakeWord (<strong>„Hey, VoCat!“</strong>, selbst trainiertes Int8-DS-CNN-Modell), Full-Duplex <strong>Dazwischenreden (Barge-In)</strong> mit ESP-SR Echo-Cancellation (AEC), OpenAI Realtime &amp; <strong>Google Gemini Live</strong> (<code>/v1/realtime/gemini</code>), aktives Beenden durch das LLM (<code>end_session</code>), 30 s Inaktivitäts-Timeout, bis zu <strong>1023 Zeichen Systemprompt</strong></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Medien &amp; Radio</strong></td>
-<td style="text-align: left;">MP3- &amp; WAV-Streaming von lokalen <strong>UPnP/DLNA-Servern</strong> (z. B. Synology NAS), <strong>Internetradio</strong> (<code>radio_search</code>), Sprach-Shortcuts (<em>„Pause“</em>, <em>„Nächster“</em>, <em>„Stopp“</em>), Touch-Steuerleiste, UPnP MediaRenderer</td>
+<td style="text-align: left;">MP3- &amp; WAV-Streaming von lokalen <strong>UPnP/DLNA-Servern</strong> (z. B. Synology NAS), <strong>Online-Audio per <code>yt-dlp</code></strong> (YouTube, SoundCloud, ARD Audiothek mit max. 24-h-Cache), <strong>Internetradio</strong> (<code>radio_search</code>), Sprach-Shortcuts (<em>„Pause“</em>, <em>„Nächster“</em>, <em>„Stopp“</em>), Touch-Steuerleiste mit <strong>Lauftext (Marquee)</strong>, UPnP MediaRenderer</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Bilder &amp; Display</strong></td>
@@ -314,7 +340,8 @@
 <li><strong>Richtig sprechen &amp; dazwischenreden:</strong> Siehe <a href="sprachassistent/">Sprachassistent &amp; Barge-In</a>.</li>
 <li><strong>Hörspiele, Musik, Radio &amp; Bilder:</strong> Siehe <a href="medien-und-bilder/">Medien, UPnP, Radio &amp; Bilder</a>.</li>
 <li><strong>Wecker &amp; Batteriestatus:</strong> Siehe <a href="timer-wecker-akku/">Timer, Wecker &amp; Akku</a>.</li>
-<li><strong>OpenAI-Proxy, LM Studio, Ollama &amp; Docker-Bundle:</strong> Siehe <a href="web-ui-und-server/">Web-UI, KI-Server &amp; Deployment</a>.</li>
+<li><strong>OpenAI-Proxy, Gemini Live, LM Studio, Ollama &amp; Docker-Bundle:</strong> Siehe <a href="web-ui-und-server/">Web-UI, KI-Server &amp; Deployment</a>.</li>
+<li><strong>Firmware, NAS-Container oder <code>yt-dlp</code> aktualisieren:</strong> Schritt-für-Schritt unter <a href="updates/">Aktualisieren &amp; Updates</a>.</li>
 <li><strong>Fehlermeldungen oder WLAN zurücksetzen:</strong> Siehe <a href="fehlerbehebung/">Diagnose, Fehlerbehebung &amp; Emulator</a>.</li>
 </ul>
               
@@ -365,5 +392,5 @@
 
 <!--
 MkDocs version : 1.6.1
-Build Date UTC : 2026-12-27 14:18:26.425596+00:00
+Build Date UTC : 2026-12-28 10:00:17.291041+00:00
 -->

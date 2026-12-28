@@ -541,7 +541,7 @@ static void mic_wakeword_task(void *arg)
             .sample_rate   = VOCAT_AUDIO_DEFAULT_SAMPLE_RATE,
             .caps          = MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT,
             .mode          = AEC_MODE_FD_LOW_COST,   /* Dedicated full-duplex double-talk mode */
-            .nlp_level     = AEC_NLP_LEVEL_AGGR,     /* Strong echo suppression without crushing user voice */
+            .nlp_level     = AEC_NLP_LEVEL_VERYAGGR, /* Suppress strong close-proximity enclosure echo */
         };
         aec = aec_create_from_config(&aec_cfg);
         if (aec) {
@@ -558,9 +558,9 @@ static void mic_wakeword_task(void *arg)
     }
 
     /* WebRTC VAD (pure C fixed-point) for echo-safe near-end speech verification during barge-in */
-    vad_handle_t vad = vad_create(VAD_MODE_2);
+    vad_handle_t vad = vad_create(VAD_MODE_3);
     if (vad) {
-        ESP_LOGI(TAG, "WebRTC VAD ready for barge-in detection (mode=2)");
+        ESP_LOGI(TAG, "WebRTC VAD ready for barge-in detection (mode=3)");
     }
 
     /* 16-byte aligned audio buffers (required by ESP-SR aec_process) */
@@ -587,7 +587,8 @@ static void mic_wakeword_task(void *arg)
     uint32_t last_wake_ms = 0;
     uint32_t last_barge_log_ms = 0;
     uint32_t last_speak_epoch = 0;
-    float echo_floor = 0.006f;
+    float echo_floor = 0.025f;
+    float ref_env = 0.0f;
     int barge_hits = 0;
     int barge_misses = 0;
 
@@ -626,7 +627,8 @@ static void mic_wakeword_task(void *arg)
 
                 if (s_ai_speak_start_ms != last_speak_epoch) {
                     last_speak_epoch = s_ai_speak_start_ms;
-                    echo_floor = 0.006f;
+                    echo_floor = 0.025f;
+                    ref_env = 0.12f;
                     barge_hits = 0;
                     barge_misses = 0;
                     preroll_cnt = 0;
@@ -643,6 +645,13 @@ static void mic_wakeword_task(void *arg)
                 float raw_rms   = compute_ac_rms(pcm, got);
                 float clean_rms = compute_ac_rms(clean_pcm, got);
                 float ref_rms   = compute_ac_rms(ref_pcm, got);
+                /* Peak-hold envelope over ~250 ms so delayed I2S+enclosure echo never sees ref=0 */
+                if (ref_rms > ref_env) {
+                    ref_env = ref_rms;
+                } else {
+                    ref_env *= 0.86f;
+                }
+
                 bool vad_speech = true;
                 if (vad && got >= 480) {
                     vad_speech = (vad_process(vad, clean_pcm, 16000, 30) == VAD_SPEECH);
@@ -650,35 +659,37 @@ static void mic_wakeword_task(void *arg)
 
                 uint32_t speak_age_ms = now - s_ai_speak_start_ms;
                 float vol_scale = (float)s_media.volume / 100.0f;
-                if (vol_scale < 0.25f) vol_scale = 0.25f;
+                if (vol_scale < 0.30f) vol_scale = 0.30f;
 
-                /* During first 220 ms of AI speech, calibrate adaptive residual-echo floor for this volume/room */
-                if (speak_age_ms < 220U) {
-                    echo_floor = echo_floor * 0.65f + clean_rms * 0.35f;
+                /* During first 450 ms of AI speech (I2S DMA startup + first loud syllable),
+                 * calibrate residual-echo baseline and block premature self-triggers */
+                if (speak_age_ms < 450U) {
+                    if (clean_rms > echo_floor) {
+                        echo_floor = echo_floor * 0.50f + clean_rms * 0.50f;
+                    } else {
+                        echo_floor = echo_floor * 0.85f + clean_rms * 0.15f;
+                    }
                     barge_hits = 0;
                     barge_misses = 0;
                     if (s_mic_cb) s_mic_cb(zero_pcm, got);
                     continue;
                 }
 
-                /* Volume-scaled + adaptive-floor echo-safe threshold:
-                 * - Lowers naturally at normal volume so conversational speech interrupts cleanly
-                 * - Rises automatically if residual echo is higher so VoCat NEVER self-triggers */
-                float floor_thresh = echo_floor * 2.15f + 0.009f;
-                float ref_thresh   = 0.015f + ref_rms * vol_scale * 0.055f;
+                /* Echo-safe threshold using peak-hold speaker envelope + adaptive residual-echo floor:
+                 * stays safely above close-proximity 3W speaker echo (~0.02-0.09) while allowing
+                 * clear intentional barge-in speech. */
+                float floor_thresh = echo_floor * 2.40f + 0.032f;
+                float ref_thresh   = 0.050f + ref_env * vol_scale * 0.36f;
                 float thresh       = (floor_thresh > ref_thresh) ? floor_thresh : ref_thresh;
-                if (thresh < 0.018f) thresh = 0.018f;
-                if (thresh > 0.085f) thresh = 0.085f;
+                if (thresh < 0.060f) thresh = 0.060f;
+                if (thresh > 0.240f) thresh = 0.240f;
 
-                bool frame_hit = (vad_speech && clean_rms >= thresh) ||
-                                 (clean_rms >= thresh * 1.85f);
-
-                if (frame_hit) {
+                if (vad_speech && clean_rms >= thresh) {
                     barge_hits++;
                     barge_misses = 0;
                 } else {
-                    /* Slowly track residual-echo baseline when no near-end speech is active */
-                    float alpha = (clean_rms > echo_floor) ? 0.06f : 0.03f;
+                    /* Track residual-echo baseline (faster upward than downward to absorb louder syllables) */
+                    float alpha = (clean_rms > echo_floor) ? 0.16f : 0.025f;
                     echo_floor = echo_floor * (1.0f - alpha) + clean_rms * alpha;
                     if (++barge_misses >= 2) {
                         barge_hits = 0;
@@ -687,21 +698,21 @@ static void mic_wakeword_task(void *arg)
 
                 if ((now - last_barge_log_ms) >= 1500U) {
                     last_barge_log_ms = now;
-                    ESP_LOGI(TAG, "Barge-in watch: raw=%.3f clean=%.3f ref=%.3f floor=%.3f thresh=%.3f vad=%d hits=%d",
-                             raw_rms, clean_rms, ref_rms, echo_floor, thresh, vad_speech ? 1 : 0, barge_hits);
+                    ESP_LOGI(TAG, "Barge-in watch: raw=%.3f clean=%.3f ref_env=%.3f floor=%.3f thresh=%.3f vad=%d hits=%d",
+                             raw_rms, clean_rms, ref_env, echo_floor, thresh, vad_speech ? 1 : 0, barge_hits);
                 }
 
-                if (barge_hits >= 3) {
-                    /* ~96 ms of sustained near-end speech confirmed -> immediate barge-in! */
+                if (barge_hits >= 6) {
+                    /* ~192 ms of sustained near-end speech confirmed -> immediate barge-in! */
                     size_t start = (preroll_wr + PREROLL_CAP - preroll_cnt) % PREROLL_CAP;
                     for (size_t i = 0; i < preroll_cnt; ++i) {
                         preroll_lin[i] = preroll_rb[(start + i) % PREROLL_CAP];
                     }
-                    ESP_LOGI(TAG, ">>> BARGE-IN DETECTED (raw=%.3f clean=%.3f ref=%.3f floor=%.3f thresh=%.3f preroll=%u) <<<",
-                             raw_rms, clean_rms, ref_rms, echo_floor, thresh, (unsigned)preroll_cnt);
-                    char bmsg[96];
-                    snprintf(bmsg, sizeof(bmsg), "Sprachunterbrechung erkannt (clean=%.3f, thresh=%.3f)",
-                             clean_rms, thresh);
+                    ESP_LOGI(TAG, ">>> BARGE-IN DETECTED (raw=%.3f clean=%.3f ref_env=%.3f floor=%.3f thresh=%.3f preroll=%u) <<<",
+                             raw_rms, clean_rms, ref_env, echo_floor, thresh, (unsigned)preroll_cnt);
+                    char bmsg[112];
+                    snprintf(bmsg, sizeof(bmsg), "Sprachunterbrechung (clean=%.3f, ref=%.3f, thresh=%.3f, vol=%u%%)",
+                             clean_rms, ref_env, thresh, (unsigned)s_media.volume);
                     vocat_diag_log(VOCAT_DIAG_INFO, "AUDIO", "BARGE_IN", bmsg);
                     s_aec_ref_tail = s_aec_ref_head;
                     vocat_realtime_barge_in(preroll_lin, preroll_cnt);

@@ -1,6 +1,6 @@
 # Sprachassistent & Barge-In
 
-CustomVoCat nutzt das **OpenAI Realtime WebSocket-Protokoll** (Audio-Streaming mit geringer Latenz und Werkzeugaufrufen) – wahlweise direkt mit OpenAI, über den lokalen OpenAI-Proxy oder komplett lokal mit Whisper, LLM und Piper.
+CustomVoCat nutzt das **OpenAI Realtime WebSocket-Protokoll** (Audio-Streaming mit geringer Latenz und Werkzeugaufrufen) – wahlweise direkt mit OpenAI, über den lokalen OpenAI-Proxy (`/v1/realtime/proxy`), über den **Google Gemini Live Adapter** (`/v1/realtime/gemini`) oder komplett lokal mit Whisper, LLM und Piper.
 
 ---
 
@@ -33,10 +33,10 @@ Du musst nicht warten, bis VoCat eine lange Antwort zu Ende gesprochen hat. Wenn
 
 Auf der echten ESP-VoCat v1.2 Hardware arbeitet eine zweistufige Schutz-Pipeline:
 
-1. **ESP-SR Acoustic Echo Cancellation (AEC):** Das digitale 16-kHz-Lautsprechersignal wird synchron als Referenz in den adaptiven Echo-Canceller (`96 ms` Filterlänge + aggressives NLP) eingespeist und in Echtzeit aus dem Mikrofonsignal herausgerechnet.
-2. **Echo-sicheres Barge-In-Gate + 256 ms Pre-Roll:** Solange VoCat spricht, prüft eine lokale **WebRTC-VAD (Mode 3)** plus dynamische Energieschwelle relativ zur aktuellen Lautsprecher-Lautstärke, ob wirklich eine menschliche Stimme im Nahfeld spricht (~160 ms nachhaltige Sprache).
+1. **ESP-SR Full-Duplex Acoustic Echo Cancellation (AEC):** Das digitale 16-kHz-Lautsprechersignal wird synchron als Referenz in den adaptiven Full-Duplex-Echo-Canceller (`AEC_MODE_FD_LOW_COST`, `128 ms` Filterlänge + `AEC_NLP_LEVEL_VERYAGGR`) eingespeist und in Echtzeit aus dem Mikrofonsignal herausgerechnet.
+2. **Peak-Hold-Echo-Gate + 256 ms Pre-Roll:** Solange VoCat spricht, verfolgt eine **250-ms-Peak-Hold-Referenzhüllkurve** samt adaptivem Echo-Boden die reale Lautsprecher-Lautstärke (damit auch verzögerter Gehäuse-Nachhall in Wortpausen sicher ausgeblendet bleibt). Eine lokale **WebRTC-VAD (Mode 3)** prüft, ob wirklich eine menschliche Stimme im Nahfeld spricht (~192 ms nachhaltige Sprache).
    - **Keine menschliche Stimme:** VoCat sendet saubere Stille an den Server → **keine Selbst-Auslösung**, selbst bei hoher Lautstärke.
-   - **Du redest dazwischen:** VoCat leert sofort den Lautsprecher-Puffer, sendet `response.cancel` an den KI-Server und schickt die letzten **256 ms Puffer (Pre-Roll)** mit, damit dein allererstes Wort (*„Stopp…“*, *„Nein…“*) nicht abgeschnitten wird.
+   - **Du redest dazwischen:** VoCat leert sofort den Lautsprecher-Puffer, sendet bei noch laufender Server-Generierung `response.cancel` an den KI-Server und schickt die letzten **256 ms Puffer (Pre-Roll)** mit, damit dein allererstes Wort (*„Stopp…“*, *„Nein…“*) nicht abgeschnitten wird.
 
 ---
 
@@ -58,6 +58,7 @@ Die folgenden Werkzeuge stehen der KI automatisch zur Verfügung (lokale MCP-Too
 | Kategorie | Beispiel-Sprachbefehle | Genutzte Werkzeuge |
 | :--- | :--- | :--- |
 | **UPnP / NAS Medien** | *„Spiel mir ein Hörspiel von Edgar Wallace ab.“* · *„Was für Hörbücher liegen auf dem NAS?“* | `upnp_search_audio`, `upnp_browse`, `media_play_url` |
+| **Online-Musik (`yt-dlp`)** | *„Spiel First Day of My Life von Melanie C von YouTube.“* | `yt_search_audio`, `media_play_url` (`/yt-audio`) |
 | **Internetradio** | *„Mach bitte Deutschlandfunk an.“* · *„Spiel einen Jazz-Radiosender.“* | `radio_search`, `media_play_url` |
 | **Wiedergabe steuern** | *„Pause“* · *„Weiter“* · *„Nächster Titel“* · *„Mach etwas leiser“* · *„Stopp“* | `media_control`, `media_set_volume` |
 | **Bilder anzeigen** | *„Zeig mir ein Bild von einem Weihnachtsbaum.“* · *„Bild wieder ausblenden.“* | `image_search`, `display_show_image`, `display_clear` |

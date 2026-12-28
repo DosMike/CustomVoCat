@@ -1380,7 +1380,6 @@ static void render_companion_face(uint16_t *fb, uint32_t now_ms, float gaze_x, f
     }
     bool rt_active = vocat_realtime_is_active();
     bool mic_muted = vocat_realtime_is_mic_muted();
-    bool rt_muted  = rt_active && mic_muted;
     vocat_media_status_t ms;
     vocat_media_get_status(&ms);
     bool media_open = (ms.state == VOCAT_MEDIA_PLAYING || ms.state == VOCAT_MEDIA_PAUSED);
@@ -1438,10 +1437,7 @@ static void render_companion_face(uint16_t *fb, uint32_t now_ms, float gaze_x, f
 
     uint8_t ar = 56, ag = 224, ab = 255; /* Idle Cyan */
     switch (s_mood) {
-    case VOCAT_UI_LISTENING:
-        if (rt_muted) { ar = 175; ag = 135; ab = 95; }   /* Muted Warm Grey/Amber */
-        else          { ar = 80;  ag = 255; ab = 150; }  /* Mint */
-        break;
+    case VOCAT_UI_LISTENING:     ar = 80;  ag = 255; ab = 150; break; /* Mint */
     case VOCAT_UI_THINKING:      ar = 195; ag = 120; ab = 255; break; /* Violet */
     case VOCAT_UI_SPEAKING:      ar = 90;  ag = 200; ab = 255; break; /* Sky */
     case VOCAT_UI_PLAYING_MEDIA:
@@ -1472,7 +1468,7 @@ static void render_companion_face(uint16_t *fb, uint32_t now_ms, float gaze_x, f
         ring_w = 10 + (((now_ms / 250U) & 1U) ? 8 : 0);
     }
     draw_ring(fb, 180, 180, 178 - ring_w, 178,
-              ((s_mood == VOCAT_UI_LISTENING && !rt_muted) || s_mood == VOCAT_UI_SPEAKING || s_mood == VOCAT_UI_ALARM) ? accent : ring);
+              (s_mood == VOCAT_UI_LISTENING || s_mood == VOCAT_UI_SPEAKING || s_mood == VOCAT_UI_ALARM) ? accent : ring);
 
     int eye_w = 64;
     int eye_h = (int)(84.0f * (1.0f - blink * 0.90f));
@@ -1555,8 +1551,7 @@ static void render_companion_face(uint16_t *fb, uint32_t now_ms, float gaze_x, f
 
     /* During active Voice Session: compact status label above bottom mic icon */
     if (rt_active && s_mood != VOCAT_UI_ALARM) {
-        const char *st_lbl = (rt_muted && s_mood == VOCAT_UI_LISTENING) ? "MIKRO STUMM" : s_status_text;
-        draw_text_centered(fb, 268, st_lbl, 2, vocat_rgb565(185, 205, 228));
+        draw_text_centered(fb, 268, s_status_text, 2, vocat_rgb565(185, 205, 228));
     } else if (show_media_ui) {
         /* Media Playback Controls (only when no Voice Session is active): Prev | Play/Pause | Next | Stop */
         static uint32_t s_media_title_hash = 0;

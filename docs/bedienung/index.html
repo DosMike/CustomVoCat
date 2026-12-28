@@ -205,6 +205,32 @@
                 </li>
               </ul>
               <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../updates/">Aktualisieren & Updates</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="../updates/#kurzubersicht-was-muss-wann-aktualisiert-werden">Kurzübersicht: Was muss wann aktualisiert werden?</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../updates/#1-repository-auf-den-neuesten-stand-bringen">1. Repository auf den neuesten Stand bringen</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../updates/#2-esp-vocat-firmware-aktualisieren-per-usb">2. ESP-VoCat Firmware aktualisieren (per USB)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../updates/#3-server-auf-synology-nas-oder-zweitrechner-aktualisieren">3. Server auf Synology NAS oder Zweitrechner aktualisieren</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../updates/#variante-a-schnelles-update-nur-customvocat-server-empfohlen-im-alltag">Variante A: Schnelles Update (nur customvocat-server, empfohlen im Alltag)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../updates/#variante-b-komplettes-offline-bundle-aktualisieren-inkl-searmcp-searxng">Variante B: Komplettes Offline-Bundle aktualisieren (inkl. searmcp &amp; searxng)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../updates/#yt-dlp-auf-den-neuesten-stand-bringen-bei-youtube-anderungen">yt-dlp auf den neuesten Stand bringen (bei YouTube-Änderungen)</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../updates/#4-lokalen-entwicklungs-stack-aktualisieren-pc-laptop">4. Lokalen Entwicklungs-Stack aktualisieren (PC / Laptop)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../updates/#5-emulator-wakeword-modell-benutzerhandbuch-aktualisieren">5. Emulator, WakeWord-Modell &amp; Benutzerhandbuch aktualisieren</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
                 <li class="toctree-l1"><a class="reference internal" href="../fehlerbehebung/">Diagnose, Fehlerbehebung & Emulator</a>
     <ul>
     <li class="toctree-l2"><a class="reference internal" href="../fehlerbehebung/#1-fehler-am-display-in-der-web-ui-prufen">1. Fehler am Display &amp; in der Web-UI prüfen</a>
@@ -306,7 +332,7 @@
 <ul>
 <li>Das kleine <strong>Mikrofon-Icon</strong> am unteren Rand ist dauerhaft erreichbar.</li>
 <li><strong>Im Standby (rot durchgestrichen):</strong> Das WakeWord („Hey, VoCat!“) wird temporär ignoriert – ideal, wenn im Raum viel gesprochen wird oder VoCat nicht versehentlich aufwachen soll.</li>
-<li><strong>Während einer Sprachsession:</strong> Solange das Mikro stummgeschaltet ist, sendet VoCat saubere Stille (<code>0</code>) an den Server. So kannst du in lauten Umgebungen kurz „muten“, damit die Spracherkennung (VAD) deinen Satz sauber abschließt und die KI antworten kann.</li>
+<li><strong>Während einer Sprachsession:</strong> Solange das Mikro stummgeschaltet ist, sendet VoCat saubere Stille (<code>0</code>) an den Server. So kannst du in lauten Umgebungen kurz „muten“, damit die Spracherkennung (VAD) deinen Satz sauber abschließt und die KI antworten kann. Dabei zeigt das durchgestrichene Mikrofon-Icon unten den Stumm-Status klar an, ohne die Gesichtsfarbe oder den Statustext (<code>Listening…</code>, <code>Thinking…</code>, <code>Speaking…</code>) zu überschreiben.</li>
 </ul>
 <h3 id="automatischer-ruhemodus-aufwecken">Automatischer Ruhemodus &amp; Aufwecken<a class="headerlink" href="#automatischer-ruhemodus-aufwecken" title="Permanent link">&para;</a></h3>
 <p>Im reinen Standby (keine Sprachsession, keine Medienwiedergabe) läuft automatisch eine sanfte Ruhe-Sequenz:</p>
@@ -363,7 +389,7 @@
 </div>
 <hr />
 <h2 id="3-kopf-touchsensor-gehause-tasten">3. Kopf-Touchsensor (Gehäuse-Tasten)<a class="headerlink" href="#3-kopf-touchsensor-gehause-tasten" title="Permanent link">&para;</a></h2>
-<p>Die beiden kapazitiven Sensoren unter dem oberen Gehäuse (CH6 &amp; CH7) liegen konstruktionsbedingt sehr nah beieinander. CustomVoCat fasst sie deshalb zu <strong>einem einzigen, entprellten Kopf-Sensor</strong> (350 ms Cooldown) zusammen – du musst also nie genau eine bestimmte Stelle treffen:</p>
+<p>Die beiden kapazitiven Sensoren unter dem oberen Gehäuse (CH6 &amp; CH7) liegen konstruktionsbedingt sehr nah beieinander. CustomVoCat nutzt dafür direkt den nativen ESP32-S3-Touch-V2-Treiber mit langsamer Umgebungs-Baseline (friert bei Finger-Annäherung ein) plus Schmitt-Trigger-Hysterese und fasst beide Pads zu <strong>einem einzigen, entprellten Kopf-Sensor</strong> (350 ms Cooldown) zusammen – du musst also nie genau eine bestimmte Stelle treffen:</p>
 <table>
 <thead>
 <tr>

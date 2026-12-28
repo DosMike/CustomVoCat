@@ -205,6 +205,32 @@
                 </li>
               </ul>
               <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../updates/">Aktualisieren & Updates</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="../updates/#kurzubersicht-was-muss-wann-aktualisiert-werden">Kurzübersicht: Was muss wann aktualisiert werden?</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../updates/#1-repository-auf-den-neuesten-stand-bringen">1. Repository auf den neuesten Stand bringen</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../updates/#2-esp-vocat-firmware-aktualisieren-per-usb">2. ESP-VoCat Firmware aktualisieren (per USB)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../updates/#3-server-auf-synology-nas-oder-zweitrechner-aktualisieren">3. Server auf Synology NAS oder Zweitrechner aktualisieren</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../updates/#variante-a-schnelles-update-nur-customvocat-server-empfohlen-im-alltag">Variante A: Schnelles Update (nur customvocat-server, empfohlen im Alltag)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../updates/#variante-b-komplettes-offline-bundle-aktualisieren-inkl-searmcp-searxng">Variante B: Komplettes Offline-Bundle aktualisieren (inkl. searmcp &amp; searxng)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../updates/#yt-dlp-auf-den-neuesten-stand-bringen-bei-youtube-anderungen">yt-dlp auf den neuesten Stand bringen (bei YouTube-Änderungen)</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../updates/#4-lokalen-entwicklungs-stack-aktualisieren-pc-laptop">4. Lokalen Entwicklungs-Stack aktualisieren (PC / Laptop)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../updates/#5-emulator-wakeword-modell-benutzerhandbuch-aktualisieren">5. Emulator, WakeWord-Modell &amp; Benutzerhandbuch aktualisieren</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
                 <li class="toctree-l1"><a class="reference internal" href="../fehlerbehebung/">Diagnose, Fehlerbehebung & Emulator</a>
     <ul>
     <li class="toctree-l2"><a class="reference internal" href="../fehlerbehebung/#1-fehler-am-display-in-der-web-ui-prufen">1. Fehler am Display &amp; in der Web-UI prüfen</a>
@@ -238,7 +264,7 @@
   </ul>
     <div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Breadcrumb Navigation">
         <a href="../timer-wecker-akku/" class="btn btn-neutral float-left" title="Timer, Wecker & Akku"><span class="icon icon-circle-arrow-left" aria-hidden="true"></span> Previous</a>
-        <a href="../fehlerbehebung/" class="btn btn-neutral float-right" title="Diagnose, Fehlerbehebung & Emulator">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
+        <a href="../updates/" class="btn btn-neutral float-right" title="Aktualisieren & Updates">Next <span class="icon icon-circle-arrow-right" aria-hidden="true"></span></a>
     </div>
   <hr/>
 </div>
@@ -251,7 +277,7 @@
 <ul>
 <li><strong>System Status:</strong> IP, WLAN-Signal (RSSI), Akku-Status, Medienplayer, freier RAM/PSRAM, UPnP-UUID.</li>
 <li><strong>WLAN &amp; Gerät:</strong> WLAN-Scan, Live-Verbindungstest vor dem Speichern, Gerätename, Lautstärke, Display-Helligkeit, WakeWord an/aus, Ruhemodus (<code>clock</code> / <code>off</code> / <code>never</code>).</li>
-<li><strong>KI / Realtime Endpoint:</strong> WebSocket-URL, Modellname, Stimme, API-Key (maskiert) und <strong>Systemprompt (bis 1023 Zeichen)</strong> inkl. Live-Zeichenzähler sowie WakeWord-Schalter (<strong>„Hey, VoCat!“</strong>).</li>
+<li><strong>KI / Realtime Endpoint:</strong> Provider-Auswahl (<strong>OpenAI Realtime</strong>, <strong>Google Gemini Live</strong> oder <strong>Lokal</strong>) mit vorgefilterten Modell- &amp; Stimm-Dropdowns, <strong><code>[x] Manuell</code></strong>-Umschalter für Freitexteingabe, Live-Validierung (warnt bei unpassender URL / Key-Präfix / Modell), WebSocket-URL, maskiertem API-Key und <strong>Systemprompt (bis 1023 Zeichen)</strong> inkl. Live-Zeichenzähler sowie WakeWord-Schalter (<strong>„Hey, VoCat!“</strong>).</li>
 <li><strong>Zeitzone &amp; Timer:</strong> Browser-Zeitzone übernehmen, Timer/Wecker erstellen &amp; löschen, Alarm stoppen, eigene Alarm-Audio-URL.</li>
 <li><strong>Bild anzeigen:</strong> Bild-URL oder direkte Datei-Übertragung ans runde Display.</li>
 <li><strong>Diagnose &amp; Betriebsprotokoll:</strong> Aktives Fehler-Banner und die letzten 32 System-/Netzwerk-/KI-Ereignisse.</li>
@@ -482,7 +508,7 @@ Wenn du auf dem NAS zusätzlich <strong>Headless-Playwright</strong> für Websei
           </div><footer>
     <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
         <a href="../timer-wecker-akku/" class="btn btn-neutral float-left" title="Timer, Wecker & Akku"><span class="icon icon-circle-arrow-left"></span> Previous</a>
-        <a href="../fehlerbehebung/" class="btn btn-neutral float-right" title="Diagnose, Fehlerbehebung & Emulator">Next <span class="icon icon-circle-arrow-right"></span></a>
+        <a href="../updates/" class="btn btn-neutral float-right" title="Aktualisieren & Updates">Next <span class="icon icon-circle-arrow-right"></span></a>
     </div>
 
   <hr/>
@@ -508,7 +534,7 @@ Wenn du auf dem NAS zusätzlich <strong>Headless-Playwright</strong> für Websei
       <span><a href="../timer-wecker-akku/" style="color: #fcfcfc">&laquo; Previous</a></span>
     
     
-      <span><a href="../fehlerbehebung/" style="color: #fcfcfc">Next &raquo;</a></span>
+      <span><a href="../updates/" style="color: #fcfcfc">Next &raquo;</a></span>
     
   </span>
 </div>

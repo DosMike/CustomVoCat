@@ -205,6 +205,32 @@
                 </li>
               </ul>
               <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../updates/">Aktualisieren & Updates</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="../updates/#kurzubersicht-was-muss-wann-aktualisiert-werden">Kurzübersicht: Was muss wann aktualisiert werden?</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../updates/#1-repository-auf-den-neuesten-stand-bringen">1. Repository auf den neuesten Stand bringen</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../updates/#2-esp-vocat-firmware-aktualisieren-per-usb">2. ESP-VoCat Firmware aktualisieren (per USB)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../updates/#3-server-auf-synology-nas-oder-zweitrechner-aktualisieren">3. Server auf Synology NAS oder Zweitrechner aktualisieren</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="../updates/#variante-a-schnelles-update-nur-customvocat-server-empfohlen-im-alltag">Variante A: Schnelles Update (nur customvocat-server, empfohlen im Alltag)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../updates/#variante-b-komplettes-offline-bundle-aktualisieren-inkl-searmcp-searxng">Variante B: Komplettes Offline-Bundle aktualisieren (inkl. searmcp &amp; searxng)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="../updates/#yt-dlp-auf-den-neuesten-stand-bringen-bei-youtube-anderungen">yt-dlp auf den neuesten Stand bringen (bei YouTube-Änderungen)</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../updates/#4-lokalen-entwicklungs-stack-aktualisieren-pc-laptop">4. Lokalen Entwicklungs-Stack aktualisieren (PC / Laptop)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="../updates/#5-emulator-wakeword-modell-benutzerhandbuch-aktualisieren">5. Emulator, WakeWord-Modell &amp; Benutzerhandbuch aktualisieren</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
                 <li class="toctree-l1"><a class="reference internal" href="../fehlerbehebung/">Diagnose, Fehlerbehebung & Emulator</a>
     <ul>
     <li class="toctree-l2"><a class="reference internal" href="../fehlerbehebung/#1-fehler-am-display-in-der-web-ui-prufen">1. Fehler am Display &amp; in der Web-UI prüfen</a>
@@ -246,7 +272,7 @@
             <div class="section" itemprop="articleBody">
               
                 <h1 id="sprachassistent-barge-in">Sprachassistent &amp; Barge-In<a class="headerlink" href="#sprachassistent-barge-in" title="Permanent link">&para;</a></h1>
-<p>CustomVoCat nutzt das <strong>OpenAI Realtime WebSocket-Protokoll</strong> (Audio-Streaming mit geringer Latenz und Werkzeugaufrufen) – wahlweise direkt mit OpenAI, über den lokalen OpenAI-Proxy oder komplett lokal mit Whisper, LLM und Piper.</p>
+<p>CustomVoCat nutzt das <strong>OpenAI Realtime WebSocket-Protokoll</strong> (Audio-Streaming mit geringer Latenz und Werkzeugaufrufen) – wahlweise direkt mit OpenAI, über den lokalen OpenAI-Proxy (<code>/v1/realtime/proxy</code>), über den <strong>Google Gemini Live Adapter</strong> (<code>/v1/realtime/gemini</code>) oder komplett lokal mit Whisper, LLM und Piper.</p>
 <hr />
 <h2 id="1-sprachsession-starten">1. Sprachsession starten<a class="headerlink" href="#1-sprachsession-starten" title="Permanent link">&para;</a></h2>
 <p>Du hast zwei Möglichkeiten:</p>
@@ -272,10 +298,10 @@ Das Skript exportiert direkt die neue <code>firmware/main/vocat_wakeword_model.h
 <h3 id="wie-verhindert-vocat-dass-er-sich-selbst-hort">Wie verhindert VoCat, dass er sich selbst hört?<a class="headerlink" href="#wie-verhindert-vocat-dass-er-sich-selbst-hort" title="Permanent link">&para;</a></h3>
 <p>Auf der echten ESP-VoCat v1.2 Hardware arbeitet eine zweistufige Schutz-Pipeline:</p>
 <ol>
-<li><strong>ESP-SR Acoustic Echo Cancellation (AEC):</strong> Das digitale 16-kHz-Lautsprechersignal wird synchron als Referenz in den adaptiven Echo-Canceller (<code>96 ms</code> Filterlänge + aggressives NLP) eingespeist und in Echtzeit aus dem Mikrofonsignal herausgerechnet.</li>
-<li><strong>Echo-sicheres Barge-In-Gate + 256 ms Pre-Roll:</strong> Solange VoCat spricht, prüft eine lokale <strong>WebRTC-VAD (Mode 3)</strong> plus dynamische Energieschwelle relativ zur aktuellen Lautsprecher-Lautstärke, ob wirklich eine menschliche Stimme im Nahfeld spricht (~160 ms nachhaltige Sprache).</li>
+<li><strong>ESP-SR Full-Duplex Acoustic Echo Cancellation (AEC):</strong> Das digitale 16-kHz-Lautsprechersignal wird synchron als Referenz in den adaptiven Full-Duplex-Echo-Canceller (<code>AEC_MODE_FD_LOW_COST</code>, <code>128 ms</code> Filterlänge + <code>AEC_NLP_LEVEL_VERYAGGR</code>) eingespeist und in Echtzeit aus dem Mikrofonsignal herausgerechnet.</li>
+<li><strong>Peak-Hold-Echo-Gate + 256 ms Pre-Roll:</strong> Solange VoCat spricht, verfolgt eine <strong>250-ms-Peak-Hold-Referenzhüllkurve</strong> samt adaptivem Echo-Boden die reale Lautsprecher-Lautstärke (damit auch verzögerter Gehäuse-Nachhall in Wortpausen sicher ausgeblendet bleibt). Eine lokale <strong>WebRTC-VAD (Mode 3)</strong> prüft, ob wirklich eine menschliche Stimme im Nahfeld spricht (~192 ms nachhaltige Sprache).</li>
 <li><strong>Keine menschliche Stimme:</strong> VoCat sendet saubere Stille an den Server → <strong>keine Selbst-Auslösung</strong>, selbst bei hoher Lautstärke.</li>
-<li><strong>Du redest dazwischen:</strong> VoCat leert sofort den Lautsprecher-Puffer, sendet <code>response.cancel</code> an den KI-Server und schickt die letzten <strong>256 ms Puffer (Pre-Roll)</strong> mit, damit dein allererstes Wort (<em>„Stopp…“</em>, <em>„Nein…“</em>) nicht abgeschnitten wird.</li>
+<li><strong>Du redest dazwischen:</strong> VoCat leert sofort den Lautsprecher-Puffer, sendet bei noch laufender Server-Generierung <code>response.cancel</code> an den KI-Server und schickt die letzten <strong>256 ms Puffer (Pre-Roll)</strong> mit, damit dein allererstes Wort (<em>„Stopp…“</em>, <em>„Nein…“</em>) nicht abgeschnitten wird.</li>
 </ol>
 <hr />
 <h2 id="3-wann-endet-eine-sprachsession">3. Wann endet eine Sprachsession?<a class="headerlink" href="#3-wann-endet-eine-sprachsession" title="Permanent link">&para;</a></h2>
@@ -302,6 +328,11 @@ Das Skript exportiert direkt die neue <code>firmware/main/vocat_wakeword_model.h
 <td style="text-align: left;"><strong>UPnP / NAS Medien</strong></td>
 <td style="text-align: left;"><em>„Spiel mir ein Hörspiel von Edgar Wallace ab.“</em> · <em>„Was für Hörbücher liegen auf dem NAS?“</em></td>
 <td style="text-align: left;"><code>upnp_search_audio</code>, <code>upnp_browse</code>, <code>media_play_url</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Online-Musik (<code>yt-dlp</code>)</strong></td>
+<td style="text-align: left;"><em>„Spiel First Day of My Life von Melanie C von YouTube.“</em></td>
+<td style="text-align: left;"><code>yt_search_audio</code>, <code>media_play_url</code> (<code>/yt-audio</code>)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Internetradio</strong></td>
